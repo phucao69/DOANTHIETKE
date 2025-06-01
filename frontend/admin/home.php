@@ -196,6 +196,11 @@ $current_page = 'dashboard';
                     <i class="fas fa-cog"></i> <span class="menu-text">Cài đặt</span>
                 </a>
             </li>
+            <li>
+                <a href="chatbot_management.php" class="<?php echo $current_page == 'chatbot' ? 'active' : ''; ?>">
+                    <i class="fas fa-comments"></i> <span class="menu-text">Quản lý Chatbot</span>
+                </a>
+            </li>
             <li class="mt-5">
                 <a href="../../frontend/auth/logout.php" class="logout-btn">
                     <i class="fas fa-sign-out-alt"></i> <span class="menu-text">Đăng xuất</span>

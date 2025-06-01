@@ -114,13 +114,8 @@ class ChatbotController {
      * Lấy câu trả lời từ LLM API (OpenAI GPT)
      */
     private function getResponseFromLLM($message) {
-        // Thay thế API_KEY bằng khóa API thực của bạn
-        $api_key = "YOUR_OPENAI_API_KEY";
-        
-        // Nếu không có API key, trả về câu trả lời mặc định
-        if ($api_key === "YOUR_OPENAI_API_KEY") {
-            return "Tôi không có câu trả lời cho câu hỏi này. Bạn có thể liên hệ với bộ phận hỗ trợ khách hàng qua email support@homseeker.com hoặc số điện thoại 1900 1234.";
-        }
+        // API key được cung cấp
+        $api_key = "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";
         
         // Chuẩn bị dữ liệu gửi đến API
         $data = [

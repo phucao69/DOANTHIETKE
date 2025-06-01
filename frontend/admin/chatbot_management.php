@@ -9,6 +9,9 @@ if (!isset($_SESSION['loggedin']) || !isset($_SESSION['user_id']) || !isset($_SE
     exit();
 }
 
+// Xác định trang hiện tại cho menu
+$current_page = 'chatbot';
+
 // Khởi tạo controller
 $chatbotController = new ChatbotController($conn);
 
@@ -99,6 +102,7 @@ include '../pages/header.php';
                     <h5 class="card-title">Thống kê</h5>
                     <p>Tổng số tin nhắn: <strong><?php echo $total_chats; ?></strong></p>
                     <p>Số người dùng đã sử dụng chatbot: <strong><?php echo $total_users; ?></strong></p>
+                    <a href="chatbot_analytics.php" class="btn btn-primary">Xem thống kê chi tiết</a>
                 </div>
             </div>
         </div>

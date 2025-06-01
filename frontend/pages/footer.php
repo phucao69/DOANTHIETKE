@@ -178,7 +178,7 @@
 </footer>
 
 <!-- Chatbot -->
-<?php include_once __DIR__ . '/../components/chatbot.php'; ?>
+<?php include_once __DIR__ . '/../includes/chatbot.php'; ?>
 
 <!-- Add CSS to ensure proper styling -->
 <style>
