@@ -1,0 +1,356 @@
+{
+  "name": "Blog Auto Publisher",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "minutesInterval": 12
+            }
+          ]
+        }
+      },
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fields": {
+          "values": [
+            {
+              "name": "sourceUrls",
+              "value": "https://vnexpress.net/kinh-doanh, https://vnexpress.net/cong-nghe, https://example.com/blog"
+            },
+            {
+              "name": "category",
+              "value": "technology"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.sourceUrls }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "name": "Scrape VnExpress",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Hàm trích xuất URL từ nội dung HTML\nconst cheerio = require('cheerio');\nconst urls = [];\n\nconst $ = cheerio.load(items[0].json.data);\n\n// Điều chỉnh selector theo cấu trúc của trang web nguồn\n$('article h2 a, .title-news a').each((i, el) => {\n  const url = $(el).attr('href');\n  if (url && !urls.includes(url)) {\n    urls.push(url);\n  }\n});\n\n// Giới hạn số lượng URL để tránh quá tải\nconst limitedUrls = urls.slice(0, 5);\n\nreturn [{json: {urls: limitedUrls}}];"
+      },
+      "name": "Extract URL",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        550,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Lọc URL theo tiêu chí\nconst filteredUrls = [];\nconst urls = items[0].json.urls;\n\nfor (const url of urls) {\n  // Bỏ qua URL quảng cáo hoặc không liên quan\n  if (!url.includes('quangcao') && !url.includes('banner') && url.includes('vnexpress.net')) {\n    filteredUrls.push({url});\n  }\n}\n\nreturn filteredUrls;"
+      },
+      "name": "Filter URLs",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "sheetName": "ExistingURLs",
+        "options": {}
+      },
+      "name": "Read Existing URLs",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [
+        550,
+        500
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "mergeByPosition",
+        "joinMode": "keepNonMatches",
+        "outputDataFrom": "input1",
+        "options": {}
+      },
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2,
+      "position": [
+        700,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "name": "Get Article Content",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        850,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "apiKey",
+        "resource": "chat",
+        "prompt": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "Bạn là một chuyên gia SEO và biên tập nội dung. Nhiệm vụ của bạn là tối ưu hóa bài viết để phù hợp với SEO và đảm bảo chất lượng nội dung. Hãy cải thiện nội dung sau đây, thêm các từ khóa SEO phù hợp, tối ưu tiêu đề, mô tả và cấu trúc bài viết. Đảm bảo nội dung không bị trùng lặp với bài gốc nhưng vẫn giữ được thông tin chính xác."
+            },
+            {
+              "role": "user",
+              "content": "=Đây là nội dung bài viết cần tối ưu:\n\nTiêu đề: {{ $json.title }}\n\nNội dung: {{ $json.content }}\n\nHãy tối ưu lại bài viết này theo chuẩn SEO, đảm bảo độ dài khoảng 800-1000 từ, có các tiêu đề phụ h2, h3 phù hợp, và thêm các từ khóa liên quan đến chủ đề. Hãy trả về kết quả dưới dạng JSON với các trường: optimizedTitle, optimizedContent, metaDescription, keywords."
+            }
+          ],
+          "options": {
+            "model": "gpt-4"
+          }
+        },
+        "options": {}
+      },
+      "name": "OpenAI",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        300
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetName": "ArticleContent",
+        "options": {}
+      },
+      "name": "Append to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [
+        1150,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://your-wordpress-site.com/wp-json/wp/v2/posts",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "title",
+              "value": "={{ $json.optimizedTitle }}"
+            },
+            {
+              "name": "content",
+              "value": "={{ $json.optimizedContent }}"
+            },
+            {
+              "name": "status",
+              "value": "publish"
+            },
+            {
+              "name": "categories",
+              "value": "={{ $json.categoryId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Save Full Content",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        300
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "YOUR_WORDPRESS_CREDENTIAL_ID",
+          "name": "WordPress API credentials"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Scrape VnExpress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape VnExpress": {
+      "main": [
+        [
+          {
+            "node": "Extract URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract URL": {
+      "main": [
+        [
+          {
+            "node": "Filter URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter URLs": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Existing URLs": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Get Article Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Article Content": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Append to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to sheet": {
+      "main": [
+        [
+          {
+            "node": "Save Full Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "version": "1.0",
+  "meta": {
+    "instanceId": "YOUR_INSTANCE_ID"
+  },
+  "tags": ["content", "automation", "blog"]
+} 

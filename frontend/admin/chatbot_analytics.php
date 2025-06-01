@@ -4,7 +4,7 @@ require_once '../../backend/config/config.php';
 require_once '../../backend/api/controllers/ChatbotController.php';
 
 // Kiểm tra quyền admin
-if (!isset($_SESSION['loggedin']) || !isset($_SESSION['user_id']) || !isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
+if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != 1) {
     header("Location: ../../frontend/auth/login.php");
     exit();
 }

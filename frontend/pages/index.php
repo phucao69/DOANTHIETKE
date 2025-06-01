@@ -72,14 +72,14 @@ include 'header.php';
                 <form action="search.php" method="get" id="search-form">
                     <div class="row g-3">
                         <div class="col-md-4">
-                            <select class="form-select" name="location">
+                            <select class="form-select" name="location" id="location">
                                 <option value="">Chọn khu vực</option>
                                 <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
                                 <option value="Bình Dương">Bình Dương</option>
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <select class="form-select" name="type">
+                            <select class="form-select" name="type" id="type">
                                 <option value="">Loại phòng</option>
                                 <option value="Phòng trọ">Phòng trọ</option>
                                 <option value="Chung cư mini">Chung cư mini</option>
@@ -87,7 +87,7 @@ include 'header.php';
                             </select>
                         </div>
                         <div class="col-md-2">
-                            <select class="form-select" name="price">
+                            <select class="form-select" name="price" id="price">
                                 <option value="">Giá</option>
                                 <option value="0-2000000">Dưới 2 triệu</option>
                                 <option value="2000000-4000000">2 - 4 triệu</option>

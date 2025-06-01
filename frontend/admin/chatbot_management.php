@@ -4,7 +4,7 @@ require_once '../../backend/config/config.php';
 require_once '../../backend/api/controllers/ChatbotController.php';
 
 // Kiểm tra quyền admin
-if (!isset($_SESSION['loggedin']) || !isset($_SESSION['user_id']) || !isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
+if (!isset($_SESSION['user_id']) || !isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != 1) {
     header("Location: ../../frontend/auth/login.php");
     exit();
 }
@@ -69,112 +69,271 @@ $faqs = $chatbotController->getAllFAQs();
 $stats = $chatbotController->getChatStats();
 $total_chats = $stats['total_chats'];
 $total_users = $stats['total_users'];
-
-$page_title = "Quản lý Chatbot";
-include '../pages/header.php';
 ?>
 
-<div class="container py-5">
-    <h1 class="mb-4">Quản lý Chatbot</h1>
-    
-    <?php if (isset($_SESSION['success_message'])): ?>
-        <div class="alert alert-success">
-            <?php 
-            echo $_SESSION['success_message']; 
-            unset($_SESSION['success_message']);
-            ?>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Chatbot - Homeseeker Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .admin-container {
+            display: flex;
+        }
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            background-color: #343a40;
+            color: #fff;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+        .sidebar-header {
+            padding: 20px;
+            background: #212529;
+        }
+        .sidebar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+        }
+        .sidebar-menu {
+            padding: 0;
+            list-style: none;
+        }
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+        .sidebar-menu a {
+            padding: 12px 20px;
+            color: #adb5bd;
+            display: block;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            color: #fff;
+            background: #2c3136;
+            border-left-color: #0d6efd;
+        }
+        .sidebar-menu i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        .content {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        .navbar-admin {
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            .sidebar-brand, .menu-text {
+                display: none;
+            }
+            .content {
+                margin-left: 80px;
+                width: calc(100% - 80px);
+            }
+            .sidebar-menu a {
+                text-align: center;
+                padding: 15px;
+            }
+            .sidebar-menu i {
+                margin-right: 0;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="admin-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <a href="home.php" class="sidebar-brand">
+                <i class="fas fa-home"></i> Homeseeker
+            </a>
         </div>
-    <?php endif; ?>
-    
-    <?php if (isset($_SESSION['error_message'])): ?>
-        <div class="alert alert-danger">
-            <?php 
-            echo $_SESSION['error_message']; 
-            unset($_SESSION['error_message']);
-            ?>
-        </div>
-    <?php endif; ?>
-    
-    <div class="row mb-4">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title">Thống kê</h5>
-                    <p>Tổng số tin nhắn: <strong><?php echo $total_chats; ?></strong></p>
-                    <p>Số người dùng đã sử dụng chatbot: <strong><?php echo $total_users; ?></strong></p>
-                    <a href="chatbot_analytics.php" class="btn btn-primary">Xem thống kê chi tiết</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title">Thêm câu hỏi mới</h5>
-                    <form method="post" action="">
-                        <input type="hidden" name="action" value="add">
-                        <div class="mb-3">
-                            <label for="question" class="form-label">Câu hỏi</label>
-                            <input type="text" class="form-control" id="question" name="question" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="answer" class="form-label">Câu trả lời</label>
-                            <textarea class="form-control" id="answer" name="answer" rows="3" required></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-primary">Thêm câu hỏi</button>
-                    </form>
-                </div>
-            </div>
-        </div>
+        <ul class="sidebar-menu">
+            <li>
+                <a href="home.php" class="<?php echo $current_page == 'dashboard' ? 'active' : ''; ?>">
+                    <i class="fas fa-tachometer-alt"></i> <span class="menu-text">Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a href="rooms.php" class="<?php echo $current_page == 'rooms' ? 'active' : ''; ?>">
+                    <i class="fas fa-building"></i> <span class="menu-text">Quản lý phòng</span>
+                </a>
+            </li>
+            <li>
+                <a href="users.php" class="<?php echo $current_page == 'users' ? 'active' : ''; ?>">
+                    <i class="fas fa-users"></i> <span class="menu-text">Quản lý người dùng</span>
+                </a>
+            </li>
+            <li>
+                <a href="reports.php" class="<?php echo $current_page == 'reports' ? 'active' : ''; ?>">
+                    <i class="fas fa-flag"></i> <span class="menu-text">Báo cáo vi phạm</span>
+                </a>
+            </li>
+            <li>
+                <a href="payments.php" class="<?php echo $current_page == 'payments' ? 'active' : ''; ?>">
+                    <i class="fas fa-credit-card"></i> <span class="menu-text">Thanh toán</span>
+                </a>
+            </li>
+            <li>
+                <a href="settings.php" class="<?php echo $current_page == 'settings' ? 'active' : ''; ?>">
+                    <i class="fas fa-cog"></i> <span class="menu-text">Cài đặt</span>
+                </a>
+            </li>
+            <li>
+                <a href="chatbot_management.php" class="<?php echo $current_page == 'chatbot' ? 'active' : ''; ?>">
+                    <i class="fas fa-comments"></i> <span class="menu-text">Quản lý Chatbot</span>
+                </a>
+            </li>
+            <li class="mt-5">
+                <a href="../../frontend/auth/logout.php" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> <span class="menu-text">Đăng xuất</span>
+                </a>
+            </li>
+        </ul>
     </div>
-    
-    <div class="card">
-        <div class="card-body">
-            <h5 class="card-title">Danh sách câu hỏi</h5>
-            <div class="table-responsive">
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Câu hỏi</th>
-                            <th>Câu trả lời</th>
-                            <th>Ngày tạo</th>
-                            <th>Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if (empty($faqs)): ?>
-                            <tr>
-                                <td colspan="5" class="text-center">Không có câu hỏi nào</td>
-                            </tr>
-                        <?php else: ?>
-                            <?php foreach ($faqs as $faq): ?>
-                                <tr>
-                                    <td><?php echo $faq['id']; ?></td>
-                                    <td><?php echo htmlspecialchars($faq['question']); ?></td>
-                                    <td><?php echo htmlspecialchars($faq['answer']); ?></td>
-                                    <td><?php echo date('d/m/Y H:i', strtotime($faq['created_at'])); ?></td>
-                                    <td>
-                                        <button class="btn btn-sm btn-primary edit-faq" 
-                                                data-id="<?php echo $faq['id']; ?>"
-                                                data-question="<?php echo htmlspecialchars($faq['question']); ?>"
-                                                data-answer="<?php echo htmlspecialchars($faq['answer']); ?>">
-                                            <i class="fas fa-edit"></i> Sửa
-                                        </button>
-                                        <form method="post" action="" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa câu hỏi này?');">
-                                            <input type="hidden" name="action" value="delete">
-                                            <input type="hidden" name="id" value="<?php echo $faq['id']; ?>">
-                                            <button type="submit" class="btn btn-sm btn-danger">
-                                                <i class="fas fa-trash"></i> Xóa
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
+
+    <!-- Main Content -->
+    <div class="content">
+        <div class="navbar-admin d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Quản lý Chatbot</h4>
+            <div>
+                <span>Xin chào, <strong><?php echo htmlspecialchars($_SESSION['username']); ?></strong></span>
             </div>
         </div>
+        
+        <?php if (isset($_SESSION['success_message'])): ?>
+            <div class="alert alert-success">
+                <?php 
+                echo $_SESSION['success_message']; 
+                unset($_SESSION['success_message']);
+                ?>
+            </div>
+        <?php endif; ?>
+        
+        <?php if (isset($_SESSION['error_message'])): ?>
+            <div class="alert alert-danger">
+                <?php 
+                echo $_SESSION['error_message']; 
+                unset($_SESSION['error_message']);
+                ?>
+            </div>
+        <?php endif; ?>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Thống kê</h5>
+                        <p>Tổng số tin nhắn: <strong><?php echo $total_chats; ?></strong></p>
+                        <p>Số người dùng đã sử dụng chatbot: <strong><?php echo $total_users; ?></strong></p>
+                        <a href="chatbot_analytics.php" class="btn btn-primary">Xem thống kê chi tiết</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Thêm câu hỏi mới</h5>
+                        <form method="post" action="">
+                            <input type="hidden" name="action" value="add">
+                            <div class="mb-3">
+                                <label for="question" class="form-label">Câu hỏi</label>
+                                <input type="text" class="form-control" id="question" name="question" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="answer" class="form-label">Câu trả lời</label>
+                                <textarea class="form-control" id="answer" name="answer" rows="3" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Thêm câu hỏi</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Danh sách câu hỏi</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Câu hỏi</th>
+                                <th>Câu trả lời</th>
+                                <th>Ngày tạo</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (empty($faqs)): ?>
+                                <tr>
+                                    <td colspan="5" class="text-center">Không có câu hỏi nào</td>
+                                </tr>
+                            <?php else: ?>
+                                <?php foreach ($faqs as $faq): ?>
+                                    <tr>
+                                        <td><?php echo $faq['id']; ?></td>
+                                        <td><?php echo htmlspecialchars($faq['question']); ?></td>
+                                        <td><?php echo htmlspecialchars($faq['answer']); ?></td>
+                                        <td><?php echo date('d/m/Y H:i', strtotime($faq['created_at'])); ?></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary edit-faq" 
+                                                    data-id="<?php echo $faq['id']; ?>"
+                                                    data-question="<?php echo htmlspecialchars($faq['question']); ?>"
+                                                    data-answer="<?php echo htmlspecialchars($faq['answer']); ?>">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                            <form method="post" action="" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa câu hỏi này?');">
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="id" value="<?php echo $faq['id']; ?>">
+                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                    <i class="fas fa-trash"></i> Xóa
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-4 text-center text-muted">
+            <p>&copy; <?php echo date('Y'); ?> Homeseeker Admin Panel</p>
+        </footer>
     </div>
 </div>
 
@@ -208,6 +367,8 @@ include '../pages/header.php';
     </div>
 </div>
 
+<!-- Bootstrap JS Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Xử lý sự kiện click nút sửa
@@ -229,5 +390,5 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
-
-<?php include '../pages/footer.php'; ?> 
+</body>
+</html>

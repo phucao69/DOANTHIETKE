@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', function() {
     // Hàm helper để lấy base URL của website
     function getBaseUrl() {
-        return window.location.protocol + '//' + window.location.host + '/DoAnmonIS207'; // Sửa tên thư mục dự án
+        return window.location.protocol + '//' + window.location.host + '/IS207-hoomseeker'; // Sửa tên thư mục dự án
     }
 
     // Hàm validate input
