@@ -1,0 +1,180 @@
+Array
+(
+    [time] => 2025-06-02 04:31:21
+    [method] => GET
+    [url] => /IS207-hoomseeker/backend/api/post_blog.php
+    [get] => Array
+        (
+        )
+
+    [post] => Array
+        (
+        )
+
+    [raw] => 
+    [server] => Array
+        (
+            [HTTP_X_API_TOKEN] => không có
+            [HTTP_AUTHORIZATION] => không có
+            [CONTENT_TYPE] => không có
+            [REMOTE_ADDR] => ::1
+        )
+
+)
+
+
+Array
+(
+    [time] => 2025-06-02 04:42:08
+    [method] => POST
+    [url] => /IS207-hoomseeker/backend/api/post_blog.php
+    [get] => Array
+        (
+        )
+
+    [post] => Array
+        (
+        )
+
+    [raw] => {"title":"={{$json[\"Title\"]}}","excerpt":"={{$json[\"Excerpt\"] || \"Mô tả tạm thời...\"}}","content":"={{$node[\"Generate SEO Content\"].json[\"choices\"][0][\"message\"][\"content\"]}}","author":"n8n bot","category_id":1,"image_url":"https://source.unsplash.com/random/800x600"}
+    [server] => Array
+        (
+            [HTTP_X_API_TOKEN] => hs_7f3a12b8e4c56d9_blog_api_2024
+            [HTTP_AUTHORIZATION] => không có
+            [CONTENT_TYPE] => application/json
+            [REMOTE_ADDR] => 127.0.0.1
+        )
+
+)
+
+
+Array
+(
+    [time] => 2025-06-02 04:44:01
+    [method] => POST
+    [url] => /IS207-hoomseeker/backend/api/post_blog.php
+    [get] => Array
+        (
+        )
+
+    [post] => Array
+        (
+        )
+
+    [raw] => {"title":"={{$json[\"Title\"]}}","excerpt":"={{$json[\"Excerpt\"] || \"Mô tả tạm thời...\"}}","content":"={{$node[\"Generate SEO Content\"].json[\"choices\"][0][\"message\"][\"content\"]}}","author":"n8n bot","category_id":1,"image_url":"https://source.unsplash.com/random/800x600"}
+    [server] => Array
+        (
+            [HTTP_X_API_TOKEN] => hs_7f3a12b8e4c56d9_blog_api_2024
+            [HTTP_AUTHORIZATION] => không có
+            [CONTENT_TYPE] => application/json
+            [REMOTE_ADDR] => 127.0.0.1
+        )
+
+)
+
+
+Array
+(
+    [time] => 2025-06-02 04:49:35
+    [method] => POST
+    [url] => /IS207-hoomseeker/backend/api/post_blog.php?auto=1
+    [get] => Array
+        (
+            [auto] => 1
+        )
+
+    [post] => Array
+        (
+        )
+
+    [raw] => {"title":"={{$json[\"Title\"]}}","excerpt":"={{$json[\"Excerpt\"] || \"Mô tả tạm thời...\"}}","content":"={{$node[\"Generate SEO Content\"].json[\"choices\"][0][\"message\"][\"content\"]}}","author":"n8n bot","category_id":1,"image_url":"https://source.unsplash.com/random/800x600"}
+    [server] => Array
+        (
+            [HTTP_X_API_TOKEN] => hs_7f3a12b8e4c56d9_blog_api_2024
+            [HTTP_AUTHORIZATION] => không có
+            [CONTENT_TYPE] => application/json
+            [REMOTE_ADDR] => 127.0.0.1
+        )
+
+)
+
+
+Array
+(
+    [time] => 2025-06-02 04:56:52
+    [method] => POST
+    [url] => /IS207-hoomseeker/backend/api/post_blog.php?auto=1
+    [get] => Array
+        (
+            [auto] => 1
+        )
+
+    [post] => Array
+        (
+        )
+
+    [raw] => {"title":"={{$json[\"Title\"]}}","excerpt":"={{$json[\"Excerpt\"] || \"Mô tả tạm thời...\"}}","content":"={{$node[\"Generate SEO Content\"].json[\"choices\"][0][\"message\"][\"content\"]}}","author":"n8n bot","category_id":1,"image_url":"https://source.unsplash.com/random/800x600"}
+    [server] => Array
+        (
+            [HTTP_X_API_TOKEN] => hs_7f3a12b8e4c56d9_blog_api_2024
+            [HTTP_AUTHORIZATION] => không có
+            [CONTENT_TYPE] => application/json
+            [REMOTE_ADDR] => 127.0.0.1
+        )
+
+)
+
+
+Array
+(
+    [time] => 2025-06-02 04:57:04
+    [method] => POST
+    [url] => /IS207-hoomseeker/backend/api/post_blog.php?auto=1
+    [get] => Array
+        (
+            [auto] => 1
+        )
+
+    [post] => Array
+        (
+        )
+
+    [raw] => {"title":"={{$json[\"Title\"]}}","excerpt":"={{$json[\"Excerpt\"] || \"Mô tả tạm thời...\"}}","content":"={{$node[\"Generate SEO Content\"].json[\"choices\"][0][\"message\"][\"content\"]}}","author":"n8n bot","category_id":1,"image_url":"https://source.unsplash.com/random/800x600"}
+    [server] => Array
+        (
+            [HTTP_X_API_TOKEN] => hs_7f3a12b8e4c56d9_blog_api_2024
+            [HTTP_AUTHORIZATION] => không có
+            [CONTENT_TYPE] => application/json
+            [REMOTE_ADDR] => 127.0.0.1
+        )
+
+)
+
+
+Array
+(
+    [time] => 2025-06-02 05:11:56
+    [method] => GET
+    [url] => /IS207-hoomseeker/backend/api/post_blog.php?auto=1&no_auth=1
+    [get] => Array
+        (
+            [auto] => 1
+            [no_auth] => 1
+        )
+
+    [post] => Array
+        (
+        )
+
+    [raw] => 
+    [server] => Array
+        (
+            [HTTP_X_API_TOKEN] => không có
+            [HTTP_AUTHORIZATION] => không có
+            [CONTENT_TYPE] => không có
+            [REMOTE_ADDR] => ::1
+        )
+
+)
+
+

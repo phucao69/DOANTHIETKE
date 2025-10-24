@@ -30,6 +30,19 @@ if (mysqli_num_rows($user_result) == 0) {
 
 $user = mysqli_fetch_assoc($user_result);
 
+// Đảm bảo các trường cần thiết có giá trị mặc định nếu không tồn tại
+if (!isset($user['username'])) $user['username'] = '';
+if (!isset($user['email'])) $user['email'] = '';
+if (!isset($user['full_name'])) $user['full_name'] = '';
+if (!isset($user['phone'])) $user['phone'] = '';
+if (!isset($user['address'])) $user['address'] = '';
+if (!isset($user['created_at'])) $user['created_at'] = date('Y-m-d H:i:s');
+if (!isset($user['updated_at'])) $user['updated_at'] = date('Y-m-d H:i:s');
+if (!isset($user['status'])) $user['status'] = 'active';
+if (!isset($user['is_admin'])) $user['is_admin'] = 0;
+if (!isset($user['can_post'])) $user['can_post'] = 0;
+if (!isset($user['is_verified'])) $user['is_verified'] = 0;
+
 // Lấy thông tin gói đăng ký hiện tại
 $subscription_sql = "SELECT us.*, p.name as plan_name 
                     FROM user_subscriptions us 
@@ -103,6 +116,39 @@ $rooms_count = mysqli_fetch_assoc($rooms_result)['total'];
 
 // Xác định trang hiện tại
 $current_page = 'users';
+
+// Xử lý cập nhật quyền người dùng
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_permissions'])) {
+    // Lấy các quyền từ form
+    $is_admin = isset($_POST['is_admin']) ? 1 : 0;
+    $can_post = isset($_POST['can_post']) ? 1 : 0;
+    $is_verified = isset($_POST['is_verified']) ? 1 : 0;
+    $status = $_POST['status'];
+    
+    // Cập nhật quyền trong database
+    $update_sql = "UPDATE user SET 
+                   is_admin = ?,
+                   can_post = ?,
+                   is_verified = ?,
+                   status = ?
+                   WHERE id = ?";
+    
+    $update_stmt = mysqli_prepare($conn, $update_sql);
+    mysqli_stmt_bind_param($update_stmt, "iiisi", $is_admin, $can_post, $is_verified, $status, $user_id);
+    
+    if (mysqli_stmt_execute($update_stmt)) {
+        // Thêm thông báo thành công
+        $success_message = "Đã cập nhật quyền cho người dùng thành công!";
+        
+        // Cập nhật dữ liệu người dùng sau khi cập nhật
+        mysqli_stmt_execute($stmt);
+        $user_result = mysqli_stmt_get_result($stmt);
+        $user = mysqli_fetch_assoc($user_result);
+    } else {
+        // Thêm thông báo lỗi
+        $error_message = "Có lỗi xảy ra khi cập nhật quyền: " . mysqli_error($conn);
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -111,6 +157,9 @@ $current_page = 'users';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chi tiết người dùng - Homeseeker Admin</title>
+    <!-- Favicon -->
+    <link rel="icon" href="../../frontend/assets/images/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="../../frontend/assets/images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -293,6 +342,16 @@ $current_page = 'users';
                     <i class="fas fa-cog"></i> <span class="menu-text">Cài đặt</span>
                 </a>
             </li>
+            <li>
+                <a href="blog_management.php" class="<?php echo $current_page == 'blog' ? 'active' : ''; ?>">
+                    <i class="fas fa-newspaper"></i> <span class="menu-text">Quản lý Blog</span>
+                </a>
+            </li>
+            <li>
+                <a href="chatbot_management.php" class="<?php echo $current_page == 'chatbot' ? 'active' : ''; ?>">
+                    <i class="fas fa-comments"></i> <span class="menu-text">Quản lý Chatbot</span>
+                </a>
+            </li>
             <li class="mt-5">
                 <a href="../../frontend/auth/logout.php" class="logout-btn">
                     <i class="fas fa-sign-out-alt"></i> <span class="menu-text">Đăng xuất</span>
@@ -322,8 +381,8 @@ $current_page = 'users';
                     <i class="fas fa-user"></i> Thông tin người dùng
                 </div>
                 <div>
-                    <span class="badge <?php echo $user['status'] == 1 ? 'badge-active' : 'badge-inactive'; ?>">
-                        <?php echo $user['status'] == 1 ? 'Đang hoạt động' : 'Đã khóa'; ?>
+                    <span class="badge <?php echo (isset($user['status']) && $user['status'] == 'active') ? 'badge-active' : 'badge-inactive'; ?>">
+                        <?php echo (isset($user['status']) && $user['status'] == 'active') ? 'Đang hoạt động' : 'Đã khóa'; ?>
                     </span>
                 </div>
             </div>
@@ -341,7 +400,7 @@ $current_page = 'users';
                         <?php endif; ?>
                         
                         <div class="mt-3">
-                            <?php if ($user['status'] == 1): ?>
+                            <?php if (isset($user['status']) && $user['status'] == 'active'): ?>
                                 <a href="users.php?action=block&id=<?php echo $user['id']; ?>" class="btn btn-warning btn-sm action-btn w-100 mb-2" onclick="return confirm('Bạn có chắc muốn khóa người dùng này?');">
                                     <i class="fas fa-ban"></i> Khóa tài khoản
                                 </a>
@@ -383,15 +442,15 @@ $current_page = 'users';
                                 </div>
                                 <div class="info-item">
                                     <div class="info-label">Ngày tạo tài khoản:</div>
-                                    <?php echo date('d/m/Y H:i', strtotime($user['created_at'])); ?>
+                                    <?php echo isset($user['created_at']) ? date('d/m/Y H:i', strtotime($user['created_at'])) : date('d/m/Y H:i'); ?>
                                 </div>
                                 <div class="info-item">
                                     <div class="info-label">Cập nhật lần cuối:</div>
-                                    <?php echo date('d/m/Y H:i', strtotime($user['updated_at'])); ?>
+                                    <?php echo isset($user['updated_at']) ? date('d/m/Y H:i', strtotime($user['updated_at'])) : 'Chưa cập nhật'; ?>
                                 </div>
                                 <div class="info-item">
                                     <div class="info-label">Vai trò:</div>
-                                    <?php if ($user['is_admin'] == 1): ?>
+                                    <?php if (isset($user['is_admin']) && $user['is_admin'] == 1): ?>
                                         <span class="badge bg-danger">Quản trị viên</span>
                                     <?php else: ?>
                                         <span class="badge bg-secondary">Người dùng</span>
@@ -473,6 +532,67 @@ $current_page = 'users';
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Quản lý quyền người dùng -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Quản lý quyền người dùng</h5>
+            </div>
+            <div class="card-body">
+                <?php if (isset($success_message)): ?>
+                    <div class="alert alert-success"><?php echo $success_message; ?></div>
+                <?php endif; ?>
+                
+                <?php if (isset($error_message)): ?>
+                    <div class="alert alert-danger"><?php echo $error_message; ?></div>
+                <?php endif; ?>
+                
+                <form method="POST" action="">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Vai trò và quyền:</label>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="is_admin" name="is_admin" <?php echo (isset($user['is_admin']) && $user['is_admin']) ? 'checked' : ''; ?>>
+                            <label class="form-check-label" for="is_admin">
+                                <span class="badge bg-danger">Quản trị viên</span>
+                                <small class="text-muted ms-2">Có quyền truy cập vào trang quản trị</small>
+                            </label>
+                        </div>
+                        
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="can_post" name="can_post" <?php echo (isset($user['can_post']) && $user['can_post']) ? 'checked' : ''; ?>>
+                            <label class="form-check-label" for="can_post">
+                                <span class="badge bg-success">Đăng tin</span>
+                                <small class="text-muted ms-2">Có thể đăng tin phòng trọ</small>
+                            </label>
+                        </div>
+                        
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="is_verified" name="is_verified" <?php echo (isset($user['is_verified']) && $user['is_verified']) ? 'checked' : ''; ?>>
+                            <label class="form-check-label" for="is_verified">
+                                <span class="badge bg-info">Đã xác thực</span>
+                                <small class="text-muted ms-2">Tài khoản đã được xác thực</small>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="status" class="form-label fw-bold">Trạng thái tài khoản:</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="active" <?php echo (isset($user['status']) && $user['status'] == 'active') ? 'selected' : ''; ?>>Hoạt động</option>
+                            <option value="inactive" <?php echo (isset($user['status']) && $user['status'] == 'inactive') ? 'selected' : ''; ?>>Không hoạt động</option>
+                            <option value="suspended" <?php echo (isset($user['status']) && $user['status'] == 'suspended') ? 'selected' : ''; ?>>Tạm khóa</option>
+                            <option value="banned" <?php echo (isset($user['status']) && $user['status'] == 'banned') ? 'selected' : ''; ?>>Cấm vĩnh viễn</option>
+                        </select>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" name="update_permissions" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Cập nhật quyền
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
 

@@ -8,7 +8,7 @@ $current_url = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
 
 // Nếu chưa đăng nhập, chuyển về trang đăng nhập với redirect URL
 if (!isset($_SESSION['user_id'])) {
-    $redirect_url = '/IS207-hoomseeker/frontend/auth/login.php';
+    $redirect_url = '../../frontend/auth/login.php';
     if (!empty($current_url)) {
         $redirect_url .= '?redirect=' . urlencode($current_url);
     }

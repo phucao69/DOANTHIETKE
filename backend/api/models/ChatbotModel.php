@@ -20,12 +20,87 @@ class ChatbotModel {
     /**
      * Lưu câu trả lời của bot vào cơ sở dữ liệu
      */
-    public function saveBotResponse($user_id, $response) {
+    public function saveBotResponse($user_id, $response, $image_url = null) {
         if ($user_id <= 0) return true;
         
-        $stmt = $this->conn->prepare("INSERT INTO chatbot_messages (user_id, message, is_bot, created_at) VALUES (?, ?, 1, NOW())");
-        $stmt->bind_param("is", $user_id, $response);
+        if ($image_url) {
+            // Nếu có image_url, thêm trường trong cơ sở dữ liệu nếu chưa có
+            $this->addImageUrlColumnIfNotExists();
+            
+            $stmt = $this->conn->prepare("INSERT INTO chatbot_messages (user_id, message, is_bot, image_url, created_at) VALUES (?, ?, 1, ?, NOW())");
+            $stmt->bind_param("iss", $user_id, $response, $image_url);
+        } else {
+            $stmt = $this->conn->prepare("INSERT INTO chatbot_messages (user_id, message, is_bot, created_at) VALUES (?, ?, 1, NOW())");
+            $stmt->bind_param("is", $user_id, $response);
+        }
+        
         return $stmt->execute();
+    }
+    
+    /**
+     * Thêm trường response_source để theo dõi nguồn của câu trả lời
+     */
+    public function addResponseSourceColumn() {
+        // Kiểm tra xem cột đã tồn tại chưa
+        $result = $this->conn->query("SHOW COLUMNS FROM chatbot_messages LIKE 'response_source'");
+        if ($result->num_rows == 0) {
+            // Thêm cột nếu chưa tồn tại
+            $this->conn->query("ALTER TABLE chatbot_messages ADD COLUMN response_source VARCHAR(20) NULL AFTER is_bot");
+        }
+        
+        // Kiểm tra xem cột rating đã tồn tại chưa
+        $result = $this->conn->query("SHOW COLUMNS FROM chatbot_messages LIKE 'rating'");
+        if ($result->num_rows == 0) {
+            // Thêm cột nếu chưa tồn tại
+            $this->conn->query("ALTER TABLE chatbot_messages ADD COLUMN rating TINYINT NULL AFTER response_source");
+        }
+    }
+    
+    /**
+     * Lưu câu trả lời của bot với thông tin về nguồn
+     */
+    public function saveBotResponseWithSource($user_id, $response, $source = 'llm', $image_url = null) {
+        if ($user_id <= 0) return true;
+        
+        // Đảm bảo các cột cần thiết đã tồn tại
+        $this->addResponseSourceColumn();
+        
+        if ($image_url) {
+            // Nếu có image_url, thêm trường trong cơ sở dữ liệu nếu chưa có
+            $this->addImageUrlColumnIfNotExists();
+            
+            $stmt = $this->conn->prepare("INSERT INTO chatbot_messages (user_id, message, is_bot, response_source, image_url, created_at) VALUES (?, ?, 1, ?, ?, NOW())");
+            $stmt->bind_param("isss", $user_id, $response, $source, $image_url);
+        } else {
+            $stmt = $this->conn->prepare("INSERT INTO chatbot_messages (user_id, message, is_bot, response_source, created_at) VALUES (?, ?, 1, ?, NOW())");
+            $stmt->bind_param("iss", $user_id, $response, $source);
+        }
+        
+        return $stmt->execute();
+    }
+    
+    /**
+     * Đánh giá câu trả lời của bot
+     */
+    public function rateResponse($message_id, $rating) {
+        // Đảm bảo rating nằm trong khoảng 1-5
+        $rating = max(1, min(5, $rating));
+        
+        $stmt = $this->conn->prepare("UPDATE chatbot_messages SET rating = ? WHERE id = ? AND is_bot = 1");
+        $stmt->bind_param("ii", $rating, $message_id);
+        return $stmt->execute();
+    }
+    
+    /**
+     * Thêm cột image_url vào bảng chatbot_messages nếu chưa có
+     */
+    private function addImageUrlColumnIfNotExists() {
+        // Kiểm tra xem cột đã tồn tại chưa
+        $result = $this->conn->query("SHOW COLUMNS FROM chatbot_messages LIKE 'image_url'");
+        if ($result->num_rows == 0) {
+            // Thêm cột nếu chưa tồn tại
+            $this->conn->query("ALTER TABLE chatbot_messages ADD COLUMN image_url TEXT NULL AFTER message");
+        }
     }
     
     /**
@@ -44,11 +119,95 @@ class ChatbotModel {
             $this->insertSampleFAQs();
         }
         
-        // Tìm kiếm câu hỏi tương tự trong cơ sở dữ liệu
-        $stmt = $this->conn->prepare("SELECT answer FROM chatbot_faqs WHERE MATCH(question) AGAINST(? IN NATURAL LANGUAGE MODE) LIMIT 1");
+        // Loại bỏ các từ không cần thiết để tập trung vào từ khóa chính
+        $stop_words = ['là', 'và', 'của', 'có', 'không', 'được', 'các', 'những', 'một', 'để', 'cho', 
+                      'trong', 'với', 'tôi', 'bạn', 'anh', 'chị', 'tại', 'sao', 'làm', 'thế', 'nào', 
+                      'khi', 'vì', 'từ', 'đến', 'như', 'cần', 'muốn', 'thì', 'mà', 'này', 'đó'];
+        
+        // Tách câu hỏi thành các từ
+        $words = preg_split('/\s+/', $question);
+        $filtered_words = [];
+        
+        // Loại bỏ stop words và giữ lại các từ có ý nghĩa
+        foreach ($words as $word) {
+            if (!in_array($word, $stop_words) && mb_strlen($word, 'UTF-8') > 1) {
+                $filtered_words[] = $word;
+            }
+        }
+        
+        // Nếu không còn từ nào sau khi lọc, sử dụng câu hỏi gốc
+        if (empty($filtered_words)) {
+            $filtered_words = $words;
+        }
+        
+        // Tạo các điều kiện tìm kiếm với các từ khóa chính
+        $search_conditions = [];
+        foreach ($filtered_words as $word) {
+            $search_conditions[] = "question LIKE '%" . $this->conn->real_escape_string($word) . "%'";
+        }
+        
+        // Kết hợp các điều kiện tìm kiếm
+        $search_condition = implode(' OR ', $search_conditions);
+        
+        // Tìm kiếm câu hỏi tương tự trong cơ sở dữ liệu với độ ưu tiên
+        $sql = "SELECT answer, question, 
+                (LENGTH(question) - LENGTH(REPLACE(LOWER(question), LOWER(?), ''))) / LENGTH(?) AS exact_match_score 
+                FROM chatbot_faqs 
+                WHERE $search_condition 
+                ORDER BY exact_match_score DESC, 
+                (";
+        
+        // Thêm điểm số cho mỗi từ khóa xuất hiện trong câu hỏi
+        $score_conditions = [];
+        foreach ($filtered_words as $word) {
+            $score_conditions[] = "question LIKE '%" . $this->conn->real_escape_string($word) . "%'";
+        }
+        
+        $sql .= implode(' + ', array_fill(0, count($score_conditions), 1)) . ") DESC LIMIT 1";
+        
+        $stmt = $this->conn->prepare($sql);
         if (!$stmt) {
-            // Nếu không hỗ trợ FULLTEXT search, sử dụng LIKE
-            $stmt = $this->conn->prepare("SELECT answer FROM chatbot_faqs WHERE question LIKE CONCAT('%', ?, '%') LIMIT 1");
+            // Fallback nếu prepared statement không hoạt động
+            return $this->findFAQResponseSimple($question);
+        }
+        
+        // Bind param cho exact_match_score
+        $stmt->bind_param("ss", $question, $question);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        
+        if ($result->num_rows > 0) {
+            $row = $result->fetch_assoc();
+            return $row['answer'];
+        }
+        
+        // Kiểm tra các từ khóa phổ biến nếu không tìm thấy trong FAQ
+        $keywords = $this->getKeywords();
+        
+        foreach ($keywords as $key => $value) {
+            if (strpos($question, $key) !== false) {
+                return $value;
+            }
+        }
+        
+        return null;
+    }
+    
+    /**
+     * Phương thức tìm kiếm đơn giản hơn sử dụng khi prepared statement không hoạt động
+     */
+    private function findFAQResponseSimple($question) {
+        $sql = "SELECT answer FROM chatbot_faqs WHERE MATCH(question) AGAINST(? IN NATURAL LANGUAGE MODE) LIMIT 1";
+        $stmt = $this->conn->prepare($sql);
+        
+        if (!$stmt) {
+            // Nếu FULLTEXT search không hoạt động, sử dụng LIKE
+            $sql = "SELECT answer FROM chatbot_faqs WHERE question LIKE CONCAT('%', ?, '%') LIMIT 1";
+            $stmt = $this->conn->prepare($sql);
+            
+            if (!$stmt) {
+                return null;
+            }
         }
         
         $stmt->bind_param("s", $question);
@@ -58,15 +217,6 @@ class ChatbotModel {
         if ($result->num_rows > 0) {
             $row = $result->fetch_assoc();
             return $row['answer'];
-        }
-        
-        // Kiểm tra các từ khóa phổ biến
-        $keywords = $this->getKeywords();
-        
-        foreach ($keywords as $key => $value) {
-            if (strpos($question, $key) !== false) {
-                return $value;
-            }
         }
         
         return null;
@@ -269,6 +419,47 @@ class ChatbotModel {
         }
         
         return array_reverse($history);
+    }
+    
+    /**
+     * Lấy thống kê về hiệu suất câu trả lời
+     */
+    public function getResponsePerformanceStats() {
+        $stats = [
+            'total_responses' => 0,
+            'rated_responses' => 0,
+            'avg_rating' => 0,
+            'source_stats' => [
+                'faq' => ['count' => 0, 'avg_rating' => 0],
+                'llm' => ['count' => 0, 'avg_rating' => 0],
+                'keyword' => ['count' => 0, 'avg_rating' => 0]
+            ]
+        ];
+        
+        // Tổng số câu trả lời
+        $result = $this->conn->query("SELECT COUNT(*) as total FROM chatbot_messages WHERE is_bot = 1");
+        if ($row = $result->fetch_assoc()) {
+            $stats['total_responses'] = $row['total'];
+        }
+        
+        // Số câu trả lời đã được đánh giá và điểm trung bình
+        $result = $this->conn->query("SELECT COUNT(*) as total, AVG(rating) as avg_rating FROM chatbot_messages WHERE is_bot = 1 AND rating IS NOT NULL");
+        if ($row = $result->fetch_assoc()) {
+            $stats['rated_responses'] = $row['total'];
+            $stats['avg_rating'] = $row['avg_rating'] ? round($row['avg_rating'], 2) : 0;
+        }
+        
+        // Thống kê theo nguồn
+        $sources = ['faq', 'llm', 'keyword'];
+        foreach ($sources as $source) {
+            $result = $this->conn->query("SELECT COUNT(*) as total, AVG(rating) as avg_rating FROM chatbot_messages WHERE is_bot = 1 AND response_source = '$source'");
+            if ($row = $result->fetch_assoc()) {
+                $stats['source_stats'][$source]['count'] = $row['total'];
+                $stats['source_stats'][$source]['avg_rating'] = $row['avg_rating'] ? round($row['avg_rating'], 2) : 0;
+            }
+        }
+        
+        return $stats;
     }
 }
 ?> 

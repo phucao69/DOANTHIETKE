@@ -94,7 +94,7 @@ if ($subscription = mysqli_fetch_assoc($result)) {
                     <i class="fas fa-arrow-up"></i> Nâng cấp
                 </a>
             <?php else: ?>
-                <a href="/frontend/banggia.php" class="btn btn-primary btn-sm">
+                <a href="../../frontend/pages/banggia.php" class="btn btn-primary btn-sm">
                     <i class="fas fa-arrow-up"></i> Nâng cấp gói
                 </a>
             <?php endif; ?>
@@ -116,7 +116,7 @@ if ($subscription = mysqli_fetch_assoc($result)) {
                 <div class="alert alert-warning">
                     <i class="fas fa-exclamation-triangle me-2"></i> Gói đăng ký của bạn đã hết hạn. Vui lòng gia hạn để tiếp tục sử dụng các tính năng cao cấp.
                 </div>
-                <a href="/frontend/banggia.php" class="btn btn-primary">
+                <a href="../../frontend/pages/banggia.php" class="btn btn-primary">
                     <i class="fas fa-sync"></i> Gia hạn ngay
                 </a>
             <?php else: ?>
@@ -135,7 +135,7 @@ if ($subscription = mysqli_fetch_assoc($result)) {
             <div class="alert alert-info">
                 <i class="fas fa-info-circle me-2"></i> Bạn đang sử dụng gói cơ bản miễn phí. Hãy nâng cấp để sử dụng các tính năng cao cấp.
             </div>
-            <a href="/frontend/banggia.php" class="btn btn-primary">
+            <a href="../../frontend/pages/banggia.php" class="btn btn-primary">
                 <i class="fas fa-arrow-up"></i> Xem các gói nâng cấp
             </a>
         <?php endif; ?>

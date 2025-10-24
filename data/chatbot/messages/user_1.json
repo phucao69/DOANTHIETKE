@@ -1,0 +1,178 @@
+[
+    {
+        "id": "68415918c3be91193",
+        "user_id": 1,
+        "message": "helo brp",
+        "is_bot": 0,
+        "created_at": "2025-06-05 10:45:12"
+    },
+    {
+        "id": "6841591bccc5c2282",
+        "user_id": 1,
+        "message": "Xin l\u1ed7i, t\u00f4i kh\u00f4ng hi\u1ec3u c\u00e2u h\u1ecfi c\u1ee7a b\u1ea1n. B\u1ea1n c\u00f3 th\u1ec3 gi\u1ea3i th\u00edch th\u00eam kh\u00f4ng?",
+        "is_bot": 1,
+        "response_source": "llm",
+        "image_url": null,
+        "created_at": "2025-06-05 10:45:15"
+    },
+    {
+        "id": "68415925597365153",
+        "user_id": 1,
+        "message": "t\u00f4i c\u1ea7n t\u01b0 v\u1ea5n",
+        "is_bot": 0,
+        "created_at": "2025-06-05 10:45:25"
+    },
+    {
+        "id": "68415928ed74a3917",
+        "user_id": 1,
+        "message": "Ch\u1eafc ch\u1eafn, t\u00f4i s\u1ebd gi\u00fap b\u1ea1n. Xin vui l\u00f2ng cung c\u1ea5p th\u00eam th\u00f4ng tin v\u1ec1 v\u1ea5n \u0111\u1ec1 b\u1ea1n c\u1ea7n t\u01b0 v\u1ea5n.",
+        "is_bot": 1,
+        "response_source": "llm",
+        "image_url": null,
+        "created_at": "2025-06-05 10:45:28"
+    },
+    {
+        "id": "68415932b79d71901",
+        "user_id": 1,
+        "message": "g\u1ecdi zalo 0382140336",
+        "is_bot": 0,
+        "created_at": "2025-06-05 10:45:38"
+    },
+    {
+        "id": "684159385827a5550",
+        "user_id": 1,
+        "message": "R\u1ea5t ti\u1ebfc, nh\u01b0ng t\u00f4i l\u00e0 tr\u1ee3 l\u00fd \u1ea3o v\u00e0 kh\u00f4ng c\u00f3 kh\u1ea3 n\u0103ng th\u1ef1c hi\u1ec7n cu\u1ed9c g\u1ecdi. T\u00f4i c\u00f3 th\u1ec3 gi\u00fap b\u1ea1n v\u1edbi c\u00e1c v\u1ea5n \u0111\u1ec1 li\u00ean quan \u0111\u1ebfn vi\u1ec7c t\u00ecm ph\u00f2ng tr\u1ecd ho\u1eb7c \u0111\u0103ng tin cho thu\u00ea tr\u00ean Homeseeker.",
+        "is_bot": 1,
+        "response_source": "llm",
+        "image_url": null,
+        "created_at": "2025-06-05 10:45:44"
+    },
+    {
+        "id": "68415942d50427236",
+        "user_id": 1,
+        "message": "th\u00f4ng tin ch\u1ee7 tr\u1ecd",
+        "is_bot": 0,
+        "created_at": "2025-06-05 10:45:54"
+    },
+    {
+        "id": "6841594a484e91576",
+        "user_id": 1,
+        "message": "Th\u00f4ng tin ch\u1ee7 tr\u1ecd tr\u00ean Homeseeker th\u01b0\u1eddng bao g\u1ed3m t\u00ean, s\u1ed1 \u0111i\u1ec7n tho\u1ea1i li\u00ean l\u1ea1c, \u0111\u1ecba ch\u1ec9 email v\u00e0 \u0111\u1ecba ch\u1ec9 c\u1ee7a b\u1ea5t \u0111\u1ed9ng s\u1ea3n. Tuy nhi\u00ean, c\u00e1c th\u00f4ng tin nh\u1ea1y c\u1ea3m nh\u01b0 s\u1ed1 \u0111i\u1ec7n tho\u1ea1i v\u00e0 email ch\u1ec9 \u0111\u01b0\u1ee3c hi\u1ec3n th\u1ecb khi b\u1ea1n \u0111\u00e3 li\u00ean h\u1ec7 v\u00e0 \u0111\u01b0\u1ee3c ch\u1ee7 ph\u00f2ng \u0111\u1ed3ng \u00fd. \u0110i\u1ec1u n\u00e0y gi\u00fap b\u1ea3o v\u1ec7 quy\u1ec1n ri\u00eang t\u01b0 c\u1ee7a ch\u1ee7 tr\u1ecd.",
+        "is_bot": 1,
+        "response_source": "llm",
+        "image_url": null,
+        "created_at": "2025-06-05 10:46:02"
+    },
+    {
+        "id": "684159c8229314851",
+        "user_id": 1,
+        "message": "Ki\u00ean l\u00e0 ai",
+        "is_bot": 0,
+        "created_at": "2025-06-05 10:48:08"
+    },
+    {
+        "id": "684159cc503ea1280",
+        "user_id": 1,
+        "message": "Xin l\u1ed7i, nh\u01b0ng kh\u00f4ng c\u00f3 th\u00f4ng tin v\u1ec1 \"Ki\u00ean\" trong h\u1ec7 th\u1ed1ng c\u1ee7a Homeseeker. B\u1ea1n c\u00f3 th\u1ec3 cung c\u1ea5p th\u00eam th\u00f4ng tin \u0111\u1ec3 t\u00f4i c\u00f3 th\u1ec3 gi\u00fap b\u1ea1n t\u1ed1t h\u01a1n kh\u00f4ng?",
+        "is_bot": 1,
+        "response_source": "llm",
+        "image_url": null,
+        "created_at": "2025-06-05 10:48:12"
+    },
+    {
+        "id": "684159dad133c1169",
+        "user_id": 1,
+        "message": "tr\u1ecd Th\u1ee7 \u0111\u00fac",
+        "is_bot": 0,
+        "created_at": "2025-06-05 10:48:26"
+    },
+    {
+        "id": "684159e293d0b1240",
+        "user_id": 1,
+        "message": "\u0110\u1ec3 t\u00ecm ki\u1ebfm ph\u00f2ng tr\u1ecd \u1edf Th\u1ee7 \u0110\u1ee9c, b\u1ea1n ch\u1ec9 c\u1ea7n truy c\u1eadp v\u00e0o trang web ho\u1eb7c \u1ee9ng d\u1ee5ng c\u1ee7a Homeseeker, sau \u0111\u00f3 nh\u1eadp \"Th\u1ee7 \u0110\u1ee9c\" v\u00e0o khung t\u00ecm ki\u1ebfm. Sau \u0111\u00f3, h\u1ec7 th\u1ed1ng s\u1ebd hi\u1ec3n th\u1ecb cho b\u1ea1n danh s\u00e1ch c\u00e1c ph\u00f2ng tr\u1ecd t\u1ea1i Th\u1ee7 \u0110\u1ee9c. B\u1ea1n c\u00f3 th\u1ec3 l\u1ecdc k\u1ebft qu\u1ea3 t\u00ecm ki\u1ebfm theo m\u1ee9c gi\u00e1, di\u1ec7n t\u00edch, v\u1ecb tr\u00ed c\u1ee5 th\u1ec3, lo\u1ea1i h\u00ecnh ph\u00f2ng v\u00e0 c\u00e1c ti\u1ec7n \u00edch \u0111i k\u00e8m.",
+        "is_bot": 1,
+        "response_source": "llm",
+        "image_url": null,
+        "created_at": "2025-06-05 10:48:34"
+    },
+    {
+        "id": "68415a41a2db83708",
+        "user_id": 1,
+        "message": "th\u00f4ng tin li\u00ean h\u1ec7",
+        "is_bot": 0,
+        "created_at": "2025-06-05 10:50:09"
+    },
+    {
+        "id": "68415a41a55cc2597",
+        "user_id": 1,
+        "message": "B\u1ea1n c\u00f3 th\u1ec3 li\u00ean h\u1ec7 v\u1edbi ch\u1ee7 ph\u00f2ng th\u00f4ng qua th\u00f4ng tin li\u00ean h\u1ec7 \u0111\u01b0\u1ee3c hi\u1ec3n th\u1ecb trong chi ti\u1ebft ph\u00f2ng tr\u1ecd.",
+        "is_bot": 1,
+        "response_source": "faq",
+        "image_url": null,
+        "created_at": "2025-06-05 10:50:09"
+    },
+    {
+        "id": "68415a479463f8738",
+        "user_id": 1,
+        "message": "\u0111\u00fang r\u1ed3i",
+        "is_bot": 0,
+        "created_at": "2025-06-05 10:50:15"
+    },
+    {
+        "id": "68415a4c0e8146211",
+        "user_id": 1,
+        "message": "R\u1ea5t ti\u1ebfc, c\u00e2u h\u1ecfi c\u1ee7a b\u1ea1n kh\u00f4ng r\u00f5 r\u00e0ng. B\u1ea1n c\u00f3 th\u1ec3 cung c\u1ea5p th\u00eam th\u00f4ng tin \u0111\u1ec3 t\u00f4i c\u00f3 th\u1ec3 h\u1ed7 tr\u1ee3 b\u1ea1n t\u1ed1t h\u01a1n?",
+        "is_bot": 1,
+        "response_source": "llm",
+        "image_url": null,
+        "created_at": "2025-06-05 10:50:20"
+    },
+    {
+        "id": "68415a59d1ff02590",
+        "user_id": 1,
+        "message": "th\u00f4ng tin li\u00ean h\u1ec7 admin",
+        "is_bot": 0,
+        "created_at": "2025-06-05 10:50:33"
+    },
+    {
+        "id": "68415a59d2b7e3265",
+        "user_id": 1,
+        "message": "B\u1ea1n c\u00f3 th\u1ec3 li\u00ean h\u1ec7 v\u1edbi ch\u1ee7 ph\u00f2ng th\u00f4ng qua th\u00f4ng tin li\u00ean h\u1ec7 \u0111\u01b0\u1ee3c hi\u1ec3n th\u1ecb trong chi ti\u1ebft ph\u00f2ng tr\u1ecd.",
+        "is_bot": 1,
+        "response_source": "faq",
+        "image_url": null,
+        "created_at": "2025-06-05 10:50:33"
+    },
+    {
+        "id": "68415b18c4ee42441",
+        "user_id": 1,
+        "message": "Ng\u00f4n li\u1ec1n l\u00e0 ai",
+        "is_bot": 0,
+        "created_at": "2025-06-05 10:53:44"
+    },
+    {
+        "id": "68415b1e6677b3838",
+        "user_id": 1,
+        "message": "Xin l\u1ed7i, nh\u01b0ng t\u00f4i kh\u00f4ng t\u00ecm th\u1ea5y th\u00f4ng tin li\u00ean quan \u0111\u1ebfn \"Ng\u00f4n li\u1ec1n\" trong c\u01a1 s\u1edf d\u1eef li\u1ec7u c\u1ee7a Homseeker. B\u1ea1n c\u00f3 th\u1ec3 cung c\u1ea5p th\u00eam th\u00f4ng tin \u0111\u1ec3 t\u00f4i c\u00f3 th\u1ec3 gi\u00fap \u0111\u1ee1 b\u1ea1n t\u1ed1t h\u01a1n kh\u00f4ng?",
+        "is_bot": 1,
+        "response_source": "llm",
+        "image_url": null,
+        "created_at": "2025-06-05 10:53:50"
+    },
+    {
+        "id": "68415b951913c4215",
+        "user_id": 1,
+        "message": "Ng\u00f4n li\u1ec1n l\u00e0 ai?",
+        "is_bot": 0,
+        "created_at": "2025-06-05 10:55:49"
+    },
+    {
+        "id": "68415b951aab52481",
+        "user_id": 1,
+        "message": "L\u00e0 ng\u00f4n c\u00f3 li\u1ec1n",
+        "is_bot": 1,
+        "response_source": "faq",
+        "image_url": null,
+        "created_at": "2025-06-05 10:55:49"
+    }
+]

@@ -31,6 +31,6 @@ if (ini_get("session.use_cookies")) {
 session_destroy();
 
 // Chuyển hướng về trang chủ
-header("Location: /IS207-hoomseeker/frontend/pages/index.php");
+header("Location: ../pages/index.php");
 exit;
 ?>

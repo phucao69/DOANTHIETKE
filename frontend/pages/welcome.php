@@ -116,7 +116,7 @@ include 'header.php';
                                     </div>
                                 </div>
                             <?php endforeach; ?>
-                            <a href="../../backend/user/favorites.php" class="btn btn-link p-0">Xem tất cả</a>
+                            <a href="../../frontend/user/favorites.php" class="btn btn-link p-0">Xem tất cả</a>
                         <?php else: ?>
                             <p class="mb-2">Bạn chưa có phòng trọ yêu thích nào.</p>
                             <a href="../room/phong.php" class="btn btn-warning btn-sm">Tìm phòng trọ</a>

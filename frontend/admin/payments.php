@@ -15,10 +15,88 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
     
     switch ($action) {
         case 'approve':
-            $sql = "UPDATE payments SET status = 'completed', updated_at = NOW() WHERE id = ?";
-            $stmt = mysqli_prepare($conn, $sql);
+            // Lấy thông tin thanh toán trước khi cập nhật
+            $payment_info_sql = "SELECT user_id, amount, transaction_id, payment_code FROM payments WHERE id = ?";
+            $stmt = mysqli_prepare($conn, $payment_info_sql);
             mysqli_stmt_bind_param($stmt, "i", $id);
             mysqli_stmt_execute($stmt);
+            $payment_result = mysqli_stmt_get_result($stmt);
+            $payment_data = mysqli_fetch_assoc($payment_result);
+            
+            if ($payment_data) {
+                // Cập nhật trạng thái thanh toán
+                $sql = "UPDATE payments SET status = 'completed', updated_at = NOW() WHERE id = ?";
+                $stmt = mysqli_prepare($conn, $sql);
+                mysqli_stmt_bind_param($stmt, "i", $id);
+                mysqli_stmt_execute($stmt);
+                
+                // Xác định plan_id dựa trên số tiền hoặc mã giao dịch
+                $user_id = $payment_data['user_id'];
+                $amount = $payment_data['amount'];
+                $transaction_id = $payment_data['transaction_id'] ?? '';
+                $payment_code = $payment_data['payment_code'] ?? '';
+                
+                $plan_id = 1; // Mặc định là basic
+                if ($amount == 199000 || strpos($transaction_id, 'standard') !== false || strpos($payment_code, 'standard') !== false) {
+                    $plan_id = 2; // Standard plan
+                } elseif ($amount == 399000 || strpos($transaction_id, 'premium') !== false || strpos($payment_code, 'premium') !== false) {
+                    $plan_id = 3; // Premium plan
+                }
+                
+                // Tính thời gian gói (30 ngày cho standard và premium)
+                $duration = 30;
+                $start_date = date('Y-m-d');
+                $end_date = date('Y-m-d', strtotime("+$duration days"));
+                
+                // Kiểm tra xem người dùng đã có gói đăng ký chưa
+                $check_user_sub = "SELECT * FROM user_subscriptions WHERE user_id = ? AND is_active = 1 ORDER BY end_date DESC LIMIT 1";
+                $stmt = mysqli_prepare($conn, $check_user_sub);
+                mysqli_stmt_bind_param($stmt, "i", $user_id);
+                mysqli_stmt_execute($stmt);
+                $user_sub_result = mysqli_stmt_get_result($stmt);
+                
+                if ($user_sub = mysqli_fetch_assoc($user_sub_result)) {
+                    // Nếu đã có gói, gia hạn thêm
+                    if (strtotime($user_sub['end_date']) > time()) {
+                        $start_date = $user_sub['end_date'];
+                        $end_date = date('Y-m-d', strtotime("$start_date +$duration days"));
+                    }
+                    
+                    // Cập nhật gói hiện tại thành không hoạt động
+                    $update_old_sub = "UPDATE user_subscriptions SET is_active = 0 WHERE id = ?";
+                    $stmt = mysqli_prepare($conn, $update_old_sub);
+                    mysqli_stmt_bind_param($stmt, "i", $user_sub['id']);
+                    mysqli_stmt_execute($stmt);
+                }
+                
+                // Thêm gói mới
+                $insert_sub = "INSERT INTO user_subscriptions (user_id, plan_id, start_date, end_date, is_active, created_at, updated_at) 
+                              VALUES (?, ?, ?, ?, 1, NOW(), NOW())";
+                $stmt = mysqli_prepare($conn, $insert_sub);
+                mysqli_stmt_bind_param($stmt, "iiss", $user_id, $plan_id, $start_date, $end_date);
+                mysqli_stmt_execute($stmt);
+                $subscription_id = mysqli_insert_id($conn);
+                
+                // Cập nhật quyền đăng tin cho người dùng
+                if ($plan_id > 1) { // Nếu không phải gói cơ bản
+                    $update_permission = "UPDATE user SET can_post = 1 WHERE id = ?";
+                    $stmt = mysqli_prepare($conn, $update_permission);
+                    mysqli_stmt_bind_param($stmt, "i", $user_id);
+                    mysqli_stmt_execute($stmt);
+                    
+                    // Gửi thông báo cho người dùng
+                    require_once "../../backend/notifications/notification_handler.php";
+                    $notificationHandler = new NotificationHandler($conn);
+                    $notificationHandler->addNotification(
+                        $user_id,
+                        'subscription_activated',
+                        'Gói đăng ký đã được kích hoạt',
+                        'Gói đăng ký của bạn đã được kích hoạt. Bạn đã có thể đăng tin phòng trọ.',
+                        $subscription_id
+                    );
+                }
+            }
+            
             $message = "Thanh toán #$id đã được xác nhận thành công!";
             $message_type = "success";
             break;
@@ -76,7 +154,7 @@ $total_records = mysqli_fetch_assoc($count_result)['total'];
 $total_pages = ceil($total_records / $limit);
 
 // Lấy danh sách thanh toán
-$sql = "SELECT p.*, u.username, u.email 
+$sql = "SELECT p.*, u.username, u.email, u.can_post 
         FROM payments p 
         LEFT JOIN user u ON p.user_id = u.id
         $where_clause 
@@ -104,6 +182,9 @@ $current_page = 'payments';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản lý thanh toán - Homeseeker Admin</title>
+    <!-- Favicon -->
+    <link rel="icon" href="../../frontend/assets/images/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="../../frontend/assets/images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -301,6 +382,16 @@ $current_page = 'payments';
                     <i class="fas fa-cog"></i> <span class="menu-text">Cài đặt</span>
                 </a>
             </li>
+            <li>
+                <a href="blog_management.php" class="<?php echo $current_page == 'blog' ? 'active' : ''; ?>">
+                    <i class="fas fa-newspaper"></i> <span class="menu-text">Quản lý Blog</span>
+                </a>
+            </li>
+            <li>
+                <a href="chatbot_management.php" class="<?php echo $current_page == 'chatbot' ? 'active' : ''; ?>">
+                    <i class="fas fa-comments"></i> <span class="menu-text">Quản lý Chatbot</span>
+                </a>
+            </li>
             <li class="mt-5">
                 <a href="../../frontend/auth/logout.php" class="logout-btn">
                     <i class="fas fa-sign-out-alt"></i> <span class="menu-text">Đăng xuất</span>
@@ -422,8 +513,8 @@ $current_page = 'payments';
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead class="table-dark">
+                    <table class="table table-hover">
+                        <thead>
                             <tr>
                                 <th>ID</th>
                                 <th>Người dùng</th>
@@ -437,76 +528,83 @@ $current_page = 'payments';
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if ($result && mysqli_num_rows($result) > 0): ?>
-                                <?php while($row = mysqli_fetch_assoc($result)): ?>
-                                <tr>
-                                    <td><?php echo $row['id']; ?></td>
-                                    <td>
-                                        <a href="view_user.php?id=<?php echo $row['user_id']; ?>" class="text-decoration-none">
-                                            <?php echo htmlspecialchars($row['username'] ?? 'N/A'); ?>
-                                        </a>
-                                    </td>
-                                    <td>
+                            <?php if (mysqli_num_rows($result) > 0): ?>
+                                <?php while ($row = mysqli_fetch_assoc($result)): ?>
                                         <?php
-                                        // Xác định loại gói dựa trên mã giao dịch hoặc thông tin khác
+                                        // Xác định tên gói dựa trên số tiền hoặc mã giao dịch
+                                        $plan_name = "";
+                                        $plan_badge_class = "";
+                                        $amount = $row['amount'] ?? 0;
                                         $transaction_id = $row['transaction_id'] ?? '';
                                         $payment_code = $row['payment_code'] ?? '';
                                         
-                                        if (strpos($transaction_id, 'standard') !== false || strpos($payment_code, 'standard') !== false) {
-                                            echo '<span class="badge badge-subscription">Gói phổ biến</span>';
-                                        } elseif (strpos($transaction_id, 'premium') !== false || strpos($payment_code, 'premium') !== false) {
-                                            echo '<span class="badge badge-subscription">Gói cao cấp</span>';
+                                        if (strpos($transaction_id, 'standard') !== false || strpos($payment_code, 'standard') !== false || $amount == 199000) {
+                                            $plan_name = "Gói phổ biến";
+                                            $plan_badge_class = "bg-primary";
+                                        } elseif (strpos($transaction_id, 'premium') !== false || strpos($payment_code, 'premium') !== false || $amount == 399000) {
+                                            $plan_name = "Gói cao cấp";
+                                            $plan_badge_class = "bg-warning text-dark";
                                         } else {
-                                            // Kiểm tra số tiền để đoán gói
-                                            $amount = $row['amount'] ?? 0;
-                                            if ($amount == 199000) {
-                                                echo '<span class="badge badge-subscription">Gói phổ biến</span>';
-                                            } elseif ($amount == 399000) {
-                                                echo '<span class="badge badge-subscription">Gói cao cấp</span>';
-                                            } else {
-                                                echo '<span class="text-muted">Không xác định</span>';
-                                            }
+                                            $plan_name = "Không xác định";
+                                            $plan_badge_class = "bg-secondary";
+                                        }
+                                        
+                                        // Xác định class cho trạng thái
+                                        $status_class = '';
+                                        switch ($row['status']) {
+                                            case 'pending':
+                                                $status_class = 'badge-pending';
+                                                $status_text = 'Chờ xử lý';
+                                                break;
+                                            case 'completed':
+                                                $status_class = 'badge-completed';
+                                                $status_text = 'Hoàn thành';
+                                                break;
+                                            case 'cancelled':
+                                                $status_class = 'badge-cancelled';
+                                                $status_text = 'Đã hủy';
+                                                break;
                                         }
                                         ?>
-                                    </td>
-                                    <td><?php echo number_format($row['amount']); ?> đ</td>
-                                    <td><?php echo htmlspecialchars(ucfirst($row['payment_method'] ?? 'N/A')); ?></td>
-                                    <td><?php echo htmlspecialchars($row['transaction_id'] ?? 'N/A'); ?></td>
-                                    <td>
-                                        <?php if ($row['status'] == 'pending'): ?>
-                                            <span class="badge badge-pending">Chờ xử lý</span>
-                                        <?php elseif ($row['status'] == 'completed'): ?>
-                                            <span class="badge badge-completed">Hoàn thành</span>
-                                        <?php elseif ($row['status'] == 'cancelled'): ?>
-                                            <span class="badge badge-cancelled">Đã hủy</span>
-                                        <?php else: ?>
-                                            <span class="badge badge-refunded">Hoàn tiền</span>
+                                    <tr>
+                                        <td><?php echo $row['id']; ?></td>
+                                        <td>
+                                            <a href="view_user.php?id=<?php echo $row['user_id']; ?>" class="text-decoration-none">
+                                                <?php echo htmlspecialchars($row['username']); ?>
+                                            </a>
+                                            <?php if ($row['status'] == 'completed' && $row['can_post'] == 1): ?>
+                                                <span class="badge bg-success" title="Có quyền đăng tin"><i class="fas fa-check-circle"></i></span>
                                         <?php endif; ?>
                                     </td>
+                                        <td><span class="badge <?php echo $plan_badge_class; ?>"><?php echo $plan_name; ?></span></td>
+                                        <td><?php echo number_format($row['amount']); ?> đ</td>
+                                        <td><?php echo ucfirst($row['payment_method'] ?? 'N/A'); ?></td>
+                                        <td><?php echo htmlspecialchars(substr($row['transaction_id'] ?? 'N/A', 0, 10) . '...'); ?></td>
+                                        <td><span class="badge <?php echo $status_class; ?>"><?php echo $status_text; ?></span></td>
                                     <td><?php echo date('d/m/Y H:i', strtotime($row['created_at'])); ?></td>
                                     <td>
-                                        <div class="btn-group">
-                                            <a href="view_payment.php?id=<?php echo $row['id']; ?>" class="btn btn-info btn-sm action-btn" title="Xem chi tiết">
+                                            <a href="view_payment.php?id=<?php echo $row['id']; ?>" class="btn btn-primary btn-sm action-btn">
                                                 <i class="fas fa-eye"></i>
                                             </a>
+                                            
                                             <?php if ($row['status'] == 'pending'): ?>
-                                                <a href="payments.php?action=approve&id=<?php echo $row['id']; ?>" class="btn btn-success btn-sm action-btn" title="Xác nhận thanh toán" onclick="return confirm('Bạn có chắc muốn xác nhận giao dịch này?');">
+                                                <a href="payments.php?action=approve&id=<?php echo $row['id']; ?>" class="btn btn-success btn-sm action-btn" onclick="return confirm('Xác nhận thanh toán này?');">
                                                     <i class="fas fa-check"></i>
                                                 </a>
-                                                <a href="payments.php?action=cancel&id=<?php echo $row['id']; ?>" class="btn btn-warning btn-sm action-btn" title="Hủy thanh toán" onclick="return confirm('Bạn có chắc muốn hủy giao dịch này?');">
+                                                <a href="payments.php?action=cancel&id=<?php echo $row['id']; ?>" class="btn btn-warning btn-sm action-btn" onclick="return confirm('Hủy thanh toán này?');">
                                                     <i class="fas fa-times"></i>
                                                 </a>
                                             <?php endif; ?>
-                                            <a href="payments.php?action=delete&id=<?php echo $row['id']; ?>" class="btn btn-danger btn-sm action-btn" title="Xóa" onclick="return confirm('Bạn có chắc muốn xóa giao dịch này? Thao tác này không thể hoàn tác.');">
+                                            
+                                            <a href="payments.php?action=delete&id=<?php echo $row['id']; ?>" class="btn btn-danger btn-sm action-btn" onclick="return confirm('Xóa thanh toán này? Thao tác này không thể hoàn tác.');">
                                                 <i class="fas fa-trash"></i>
                                             </a>
-                                        </div>
                                     </td>
                                 </tr>
                                 <?php endwhile; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan="9" class="text-center py-4">Không có giao dịch nào phù hợp với tiêu chí tìm kiếm</td>
+                                    <td colspan="9" class="text-center py-3">Không có dữ liệu thanh toán</td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>

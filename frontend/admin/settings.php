@@ -119,6 +119,9 @@ $current_page = 'settings';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cài đặt hệ thống - Homeseeker Admin</title>
+    <!-- Favicon -->
+    <link rel="icon" href="../../frontend/assets/images/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="../../frontend/assets/images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -288,6 +291,16 @@ $current_page = 'settings';
             <li>
                 <a href="settings.php" class="<?php echo $current_page == 'settings' ? 'active' : ''; ?>">
                     <i class="fas fa-cog"></i> <span class="menu-text">Cài đặt</span>
+                </a>
+            </li>
+            <li>
+                <a href="blog_management.php" class="<?php echo $current_page == 'blog' ? 'active' : ''; ?>">
+                    <i class="fas fa-newspaper"></i> <span class="menu-text">Quản lý Blog</span>
+                </a>
+            </li>
+            <li>
+                <a href="chatbot_management.php" class="<?php echo $current_page == 'chatbot' ? 'active' : ''; ?>">
+                    <i class="fas fa-comments"></i> <span class="menu-text">Quản lý Chatbot</span>
                 </a>
             </li>
             <li class="mt-5">
@@ -483,24 +496,51 @@ $current_page = 'settings';
                                     <i class="fas fa-info-circle"></i> Thông tin hệ thống
                                 </div>
                                 <div class="settings-body">
-                                    <ul class="list-group list-group-flush">
-                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            <span>Phiên bản PHP</span>
-                                            <span class="badge bg-primary"><?php echo phpversion(); ?></span>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            <span>Phiên bản MySQL</span>
-                                            <span class="badge bg-primary"><?php echo mysqli_get_server_info($conn); ?></span>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            <span>Phiên bản Homeseeker</span>
-                                            <span class="badge bg-primary"><?php echo get_setting($conn, 'version', '1.0.0'); ?></span>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            <span>Tên database</span>
-                                            <span class="badge bg-primary"><?php echo htmlspecialchars($db_name); ?></span>
-                                        </li>
-                                    </ul>
+                                    <div class="mb-4">
+                                        <h5>Phiên bản</h5>
+                                        <p class="mb-0">Homeseeker v1.0</p>
+                                        <small class="text-muted">Cập nhật lần cuối: <?php echo date('d/m/Y'); ?></small>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <h5>Cập nhật hệ thống</h5>
+                                        <div class="list-group mb-3">
+                                            <div class="list-group-item">
+                                                <div class="d-flex w-100 justify-content-between align-items-center">
+                                                    <div>
+                                                        <h6 class="mb-1">Cập nhật cấu trúc bảng User</h6>
+                                                        <p class="mb-1 small">Thêm các trường quản lý quyền người dùng mới</p>
+                                                    </div>
+                                                    <a href="../../backend/db/update_user_table.php" class="btn btn-sm btn-primary" target="_blank">
+                                                        <i class="fas fa-sync-alt"></i> Cập nhật
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <h5>Thông tin máy chủ</h5>
+                                        <table class="table table-bordered">
+                                            <tr>
+                                                <th>PHP Version</th>
+                                                <td><?php echo phpversion(); ?></td>
+                                            </tr>
+                                            <tr>
+                                                <th>MySQL Version</th>
+                                                <td>
+                                                    <?php
+                                                    $mysql_version = mysqli_get_server_info($conn);
+                                                    echo $mysql_version ? htmlspecialchars($mysql_version) : 'Không xác định';
+                                                    ?>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Server Software</th>
+                                                <td><?php echo htmlspecialchars($_SERVER['SERVER_SOFTWARE'] ?? 'Không xác định'); ?></td>
+                                            </tr>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>

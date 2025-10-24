@@ -4,7 +4,7 @@ session_start();
 
 // Kiểm tra người dùng đã đăng nhập
 if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php?redirect=favorites.php");
+        header("Location: ../../frontend/auth/login.php?redirect=../../frontend/user/favorites.php");
     exit();
 }
 

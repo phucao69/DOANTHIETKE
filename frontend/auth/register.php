@@ -77,7 +77,7 @@ include '../../frontend/pages/header.php';
                             <div class="mb-3 form-check">
                                 <input type="checkbox" class="form-check-input" id="terms" name="terms" required>
                                 <label class="form-check-label" for="terms">
-                                    Tôi đồng ý với <a href="/IS207-hoomseeker/frontend/pages/terms.php" target="_blank">điều khoản dịch vụ</a>
+                                    Tôi đồng ý với <a href="../pages/terms.php" target="_blank">điều khoản dịch vụ</a>
                                 </label>
                             </div>
                             <div class="d-grid">

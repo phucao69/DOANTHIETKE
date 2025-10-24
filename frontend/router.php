@@ -52,7 +52,7 @@ switch ($page) {
         }
         break;
     case 'search':
-        include $_SERVER['DOCUMENT_ROOT'] . BASE_PATH . '/frontend/pages/search.php';
+        include $_SERVER['DOCUMENT_ROOT'] . BASE_PATH . '/frontend/room/search.php';
         break;
     default:
         echo "<h2>404 - Trang không tồn tại</h2>";

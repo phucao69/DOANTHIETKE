@@ -218,7 +218,7 @@ foreach ($plans as $key => $plan) {
                                     </a>
                                 <?php endif; ?>
                             <?php else: ?>
-                                <a href="/frontend/auth/login.php?redirect=banggia.php" class="btn btn-outline-primary w-100">
+                                <a href="../../frontend/auth/login.php?redirect=../../frontend/pages/banggia.php" class="btn btn-outline-primary w-100">
                                     <i class="fas fa-sign-in-alt"></i> Đăng nhập để đăng ký
                                 </a>
                             <?php endif; ?>
@@ -232,7 +232,7 @@ foreach ($plans as $key => $plan) {
             <div class="col-12 text-center">
                 <p class="text-muted">Tất cả các gói đều bao gồm hỗ trợ kỹ thuật và cập nhật thường xuyên.</p>
                 <?php if (!$is_logged_in): ?>
-                    <p><a href="/frontend/auth/login.php" class="text-primary">Đăng nhập</a> hoặc <a href="/frontend/auth/register.php" class="text-primary">Đăng ký</a> để bắt đầu sử dụng dịch vụ.</p>
+                    <p><a href="../../frontend/auth/login.php" class="text-primary">Đăng nhập</a> hoặc <a href="../../frontend/auth/register.php" class="text-primary">Đăng ký</a> để bắt đầu sử dụng dịch vụ.</p>
                 <?php endif; ?>
             </div>
         </div>

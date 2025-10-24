@@ -1,11 +1,11 @@
 <?php
 session_start();
-require_once 'config.php';
-require_once 'subscription_manager.php'; // Thêm vào để sử dụng SubscriptionManager
+require_once '../config/config.php';
+require_once '../user/subscription_manager.php'; // Thêm vào để sử dụng SubscriptionManager
 
 // Kiểm tra đăng nhập và phân quyền
 if (!isset($_SESSION['loggedin']) || ($_SESSION['role'] !== 'admin' && $_SESSION['role'] !== 'moderator')) {
-    header("Location: login.php");
+    header("Location: ../../frontend/auth/login.php");
     exit();
 }
 
@@ -19,7 +19,7 @@ $postCheck = $subscriptionManager->canPostNewRoom($user_id);
 // Nếu không có quyền đăng tin, chuyển đến trang bảng giá
 if (!$postCheck['can_post']) {
     $_SESSION['error'] = $postCheck['message'];
-    header("Location: banggia.php");
+    header("Location: ../../frontend/pages/banggia.php");
     exit();
 }
 
@@ -121,7 +121,7 @@ $current_plan = $subscriptionManager->getUserSubscription($user_id);
 
 // Thêm header
 $page_title = "Thêm Phòng Trọ Mới";
-include 'header.php';
+include '../../frontend/pages/header.php';
 ?>
 
 <div class="container py-5">
@@ -275,4 +275,4 @@ include 'header.php';
     </div>
 </div>
 
-<?php include 'footer.php'; ?>
+<?php include '../../frontend/pages/footer.php'; ?>

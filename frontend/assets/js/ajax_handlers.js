@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     return;
                 }
 
-                const url = `${getBaseUrl()}/frontend/pages/search.php?location=${encodeURIComponent(location)}&type=${encodeURIComponent(type)}&price=${encodeURIComponent(price)}`; // Sửa cách ghép đường dẫn
+                const url = `${getBaseUrl()}/frontend/room/search.php?location=${encodeURIComponent(location)}&type=${encodeURIComponent(type)}&price=${encodeURIComponent(price)}`; // Sửa cách ghép đường dẫn
                 window.location.href = url;
             } catch (error) {
                 console.error('Lỗi khi xử lý form tìm kiếm:', error);
@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             // Tạo URL với base URL
-            let url = `${getBaseUrl()}/frontend/pages/search.php?location=${encodeURIComponent(location)}&type=${encodeURIComponent(type)}&price=${encodeURIComponent(price)}`; // Sửa cách ghép đường dẫn
+            let url = `${getBaseUrl()}/frontend/room/search.php?location=${encodeURIComponent(location)}&type=${encodeURIComponent(type)}&price=${encodeURIComponent(price)}`; // Sửa cách ghép đường dẫn
             
             if (district) {
                 url += `&district=${encodeURIComponent(district)}`;

@@ -54,7 +54,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 unset($_SESSION['otp_expiry']);
                 
                 // Chuyển hướng đến trang chủ
-                header("Location: /IS207-hoomseeker/frontend/pages/index.php");
+                header("Location: ../pages/index.php");
                 exit();
             } else {
                 $error = "Có lỗi xảy ra. Vui lòng thử lại sau.";
@@ -110,7 +110,7 @@ document.getElementById('resendOTP').addEventListener('click', function() {
     this.disabled = true;
     this.innerHTML = 'Đang gửi...';
     
-    fetch('/IS207-hoomseeker/backend/auth/resend_register_otp.php', {
+    fetch('../../backend/auth/resend_register_otp.php', {
         method: 'POST'
     })
     .then(response => response.json())

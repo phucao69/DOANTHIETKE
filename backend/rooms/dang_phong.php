@@ -11,6 +11,22 @@ if (!isset($_SESSION['user_id'])) {
 // Kết nối database
 require_once '../../backend/config/config.php';
 
+// Kiểm tra quyền đăng tin của người dùng
+$user_id = $_SESSION['user_id'];
+$check_permission_sql = "SELECT can_post FROM user WHERE id = ?";
+$stmt = mysqli_prepare($conn, $check_permission_sql);
+mysqli_stmt_bind_param($stmt, "i", $user_id);
+mysqli_stmt_execute($stmt);
+$result = mysqli_stmt_get_result($stmt);
+$user_data = mysqli_fetch_assoc($result);
+
+// Nếu người dùng không có quyền đăng tin, chuyển hướng đến trang bảng giá
+if (!$user_data || $user_data['can_post'] != 1) {
+    $_SESSION['error_message'] = "Bạn không có quyền đăng tin. Vui lòng liên hệ quản trị viên hoặc nâng cấp gói dịch vụ.";
+    header("Location: ../../frontend/pages/banggia.php");
+    exit();
+}
+
 // Lấy danh sách tỉnh/thành phố
 $sql_cities = "SELECT id, name FROM cities ORDER BY name ASC";
 $result_cities = $conn->query($sql_cities);
@@ -130,6 +146,17 @@ include '../../frontend/pages/header.php';
                                 </select>
                                 <div class="invalid-feedback">Chọn quận/huyện</div>
                             </div>
+                            
+                            <!-- Thêm map và input tọa độ -->
+                            <div class="col-12 mb-3">
+                                <label class="form-label">Vị trí trên bản đồ <span class="text-danger">*</span></label>
+                                <div id="map" style="width: 100%; height: 300px; border-radius: 8px;"></div>
+                                <div class="form-text text-muted">
+                                    Tọa độ sẽ được tự động lấy từ địa chỉ bạn nhập. Bạn cũng có thể kéo điểm đánh dấu để điều chỉnh vị trí chính xác.
+                                </div>
+                                <input type="hidden" name="lat" id="lat">
+                                <input type="hidden" name="lng" id="lng">
+                            </div>
                         </div>
                         
                         <!-- Chi tiết phòng -->
@@ -143,20 +170,20 @@ include '../../frontend/pages/header.php';
                             <div class="col-12 mb-3">
                                 <label for="description" class="form-label">Mô tả chi tiết <span class="text-danger">*</span></label>
                                 <textarea class="form-control" id="description" name="description"
-                                          rows="5" required minlength="50" maxlength="1000"><?php echo isset($old['description']) ? htmlspecialchars($old['description']) : ''; ?></textarea>
+                                          rows="5" required minlength="50" maxlength="1000"><?php echo isset($old['description']) ? htmlspecialchars($old['description'], ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
                                 <div class="invalid-feedback">Mô tả từ 50-1000 ký tự</div>
                             </div>
                             
                             <div class="col-md-6 mb-3">
                                 <label for="amenities" class="form-label">Tiện ích</label>
                                 <textarea class="form-control" id="amenities" name="amenities" 
-                                          rows="3" placeholder="Điều hòa, nóng lạnh, wifi..."></textarea>
+                                          rows="3" placeholder="Điều hòa, nóng lạnh, wifi..."><?php echo isset($old['amenities']) ? htmlspecialchars($old['amenities'], ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
                             </div>
                             
                             <div class="col-md-6 mb-3">
                                 <label for="facilities" class="form-label">Cơ sở vật chất</label>
                                 <textarea class="form-control" id="facilities" name="facilities" 
-                                          rows="3" placeholder="Giường, tủ, bàn ghế..."></textarea>
+                                          rows="3" placeholder="Giường, tủ, bàn ghế..."><?php echo isset($old['facilities']) ? htmlspecialchars($old['facilities'], ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
                             </div>
                             
                             <div class="col-md-4 mb-3">
@@ -253,6 +280,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var lngLat = marker.getLngLat();
         latInput.value = lngLat.lat;
         lngInput.value = lngLat.lng;
+        console.log("Tọa độ đã cập nhật: ", latInput.value, lngInput.value);
     });
 
     // Hàm lấy tọa độ từ địa chỉ
@@ -283,18 +311,26 @@ document.addEventListener('DOMContentLoaded', function () {
                         marker.setLngLat([lng, lat]);
                         latInput.value = lat;
                         lngInput.value = lng;
+                        console.log("Tọa độ từ địa chỉ: ", lat, lng);
                         if (typeof callback === "function") callback(true);
                     } else {
                         alert('Không tìm thấy tọa độ cho địa chỉ này!');
                         if (typeof callback === "function") callback(false);
                     }
+                })
+                .catch(function(error) {
+                    console.error("Lỗi geocoding: ", error);
+                    if (typeof callback === "function") callback(false);
                 });
         } else {
             if (typeof callback === "function") callback(false);
         }
     }
 
+    // Thêm sự kiện để cập nhật tọa độ khi thay đổi địa chỉ
     addressInput.addEventListener('blur', function() { updateMapByAddress(); });
+    
+    // Xử lý thay đổi tỉnh/thành phố
     citySelect.addEventListener('change', function () {
         var cityId = this.value;
         districtSelect.innerHTML = '<option value="">Đang tải...</option>';
@@ -315,13 +351,15 @@ document.addEventListener('DOMContentLoaded', function () {
             districtSelect.innerHTML = '<option value="">Chọn quận/huyện</option>';
         }
     });
+    
+    // Cập nhật tọa độ khi thay đổi quận/huyện
     districtSelect.addEventListener('change', function() { updateMapByAddress(); });
 
-    // Nút xem Mapbox
+    // Nút xem trên bản đồ
     const mapBtn = document.createElement('button');
     mapBtn.type = 'button';
     mapBtn.className = 'btn btn-outline-primary ms-2';
-    mapBtn.innerHTML = '<i class="fas fa-map-marker-alt"></i> Xem trên Mapbox';
+    mapBtn.innerHTML = '<i class="fas fa-map-marker-alt"></i> Xem trên Google Maps';
     addressInput.parentNode.insertBefore(mapBtn, addressInput.nextSibling);
 
     mapBtn.onclick = function () {
@@ -343,23 +381,16 @@ document.addEventListener('DOMContentLoaded', function () {
             e.preventDefault();
             updateMapByAddress(function(success) {
                 if (success && latInput.value && lngInput.value) {
-                    this.submit();
+                    document.getElementById('roomPostForm').submit();
                 } else {
                     alert('Không thể lấy tọa độ từ địa chỉ. Vui lòng kiểm tra lại địa chỉ hoặc chọn vị trí trên bản đồ!');
                 }
-            }.bind(this));
+            });
+            return false;
         }
     });
 });
 </script>
-
-
-<!-- Thêm sau phần nhập địa chỉ -->
-<div class="col-12 mb-3">
-    <div id="map" style="width: 100%; height: 300px; border-radius: 8px;"></div>
-    <input type="hidden" name="lat" id="lat">
-    <input type="hidden" name="lng" id="lng">
-</div>
 
 <?php
 // Include footer (nên dùng footer của frontend)
@@ -370,31 +401,3 @@ include '../../frontend/pages/footer.php';
 $old = isset($_SESSION['old_inputs']) ? $_SESSION['old_inputs'] : [];
 unset($_SESSION['old_inputs']);
 ?>
-
-<script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
-<script>
-mapboxgl.accessToken = 'pk.eyJ1IjoiaGVsbG90aGFuaDJrMyIsImEiOiJjbWF0aGRkeTUwMjJiMmxzNTFiNGdscXJmIn0.3WnATbNXHfKjjkbviTZhUQ';
-
-document.getElementById('roomPostForm').addEventListener('submit', async function(e) {
-    const address = document.getElementById('address').value;
-    const city = document.getElementById('city_id');
-    const district = document.getElementById('district_id');
-    const fullAddress = address + ', ' +
-        (district.options[district.selectedIndex]?.text || '') + ', ' +
-        (city.options[city.selectedIndex]?.text || '') + ', Việt Nam';
-
-    // Gọi Mapbox API lấy tọa độ
-    const res = await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(fullAddress)}.json?access_token=${mapboxgl.accessToken}`);
-    const data = await res.json();
-
-    if (data.features && data.features.length > 0) {
-        const [lng, lat] = data.features[0].geometry.coordinates;
-        document.getElementById('lat').value = lat;
-        document.getElementById('lng').value = lng;
-        // Cho phép submit tiếp
-    } else {
-        alert("Không tìm thấy tọa độ cho địa chỉ đã nhập. Vui lòng kiểm tra lại!");
-        e.preventDefault(); // Ngăn submit
-    }
-});
-</script>

@@ -1,0 +1,20 @@
+[
+    {
+        "id": 1,
+        "question": "l\u00e0m th\u1ebf n\u00e0o \u0111\u1ec3 \u0111\u0103ng k\u00fd t\u00e0i kho\u1ea3n",
+        "answer": "\u0110\u1ec3 \u0111\u0103ng k\u00fd t\u00e0i kho\u1ea3n tr\u00ean Homseeker, b\u1ea1n c\u00f3 th\u1ec3 nh\u1ea5n v\u00e0o n\u00fat \"\u0110\u0103ng k\u00fd\" \u1edf g\u00f3c ph\u1ea3i tr\u00ean c\u00f9ng c\u1ee7a trang web, sau \u0111\u00f3 \u0111i\u1ec1n \u0111\u1ea7y \u0111\u1ee7 th\u00f4ng tin v\u00e0o bi\u1ec3u m\u1eabu \u0111\u0103ng k\u00fd.",
+        "created_at": "2025-06-05 10:59:52"
+    },
+    {
+        "question": "l\u00e0m sao \u0111\u1ec3 \u0111\u0103ng tin cho thu\u00ea ph\u00f2ng",
+        "answer": "\u0110\u1ec3 \u0111\u0103ng tin cho thu\u00ea ph\u00f2ng, b\u1ea1n c\u1ea7n \u0111\u0103ng nh\u1eadp v\u00e0o t\u00e0i kho\u1ea3n Homseeker, sau \u0111\u00f3 nh\u1ea5n v\u00e0o n\u00fat \"\u0110\u0103ng tin\" t\u1eeb menu ch\u00ednh. \u0110i\u1ec1n \u0111\u1ea7y \u0111\u1ee7 th\u00f4ng tin v\u1ec1 ph\u00f2ng tr\u1ecd c\u1ee7a b\u1ea1n v\u00e0 nh\u1ea5n \"\u0110\u0103ng tin\".",
+        "created_at": "2025-06-05 10:59:52"
+    },
+    {
+        "id": 2,
+        "question": "Ng\u00f4n li\u1ec1n l\u00e0 ai?",
+        "answer": "L\u00e0 ng\u00f4n c\u00f3 li\u1ec1n",
+        "created_at": "2025-06-05 10:54:20",
+        "updated_at": "2025-06-05 10:54:20"
+    }
+]

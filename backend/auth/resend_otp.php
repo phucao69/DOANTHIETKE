@@ -24,6 +24,7 @@ $_SESSION['registration']['otp_time'] = time();
 
 // Gửi email chứa mã OTP mới
 require '../../vendor/autoload.php';
+require '../../mail_config.php';
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
@@ -32,16 +33,16 @@ $mail = new PHPMailer(true);
 try {
     // Cấu hình server
     $mail->isSMTP();
-    $mail->Host = 'smtp.gmail.com';
+    $mail->Host = MAIL_HOST;
     $mail->SMTPAuth = true;
-    $mail->Username = 'kientrantrung3@gmail.com';
-    $mail->Password = 'kjgr qnvy axtn iosd';
-    $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-    $mail->Port = 587;
+    $mail->Username = MAIL_USERNAME;
+    $mail->Password = MAIL_PASSWORD;
+    $mail->SMTPSecure = MAIL_ENCRYPTION;
+    $mail->Port = MAIL_PORT;
     $mail->CharSet = 'UTF-8';
 
     // Người nhận
-    $mail->setFrom('kientrantrung3@gmail.com', 'Homeseeker');
+    $mail->setFrom(MAIL_USERNAME, 'Homeseeker');
     $mail->addAddress($email, $_SESSION['registration']['fullname']);
 
     // Nội dung

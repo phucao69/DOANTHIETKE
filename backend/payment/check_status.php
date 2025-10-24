@@ -2,6 +2,13 @@
 session_start();
 require_once '../../backend/config/config.php';
 
+// Kiểm tra kết nối cơ sở dữ liệu
+if (!$conn) {
+    error_log("Database connection failed: " . mysqli_connect_error());
+    echo json_encode(['success' => false, 'message' => 'Lỗi kết nối cơ sở dữ liệu']);
+    exit;
+}
+
 // Kiểm tra xem có phải là yêu cầu POST không
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(['success' => false, 'message' => 'Phương thức không được hỗ trợ']);

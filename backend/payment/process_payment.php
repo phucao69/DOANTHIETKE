@@ -13,6 +13,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+// Kiểm tra kết nối cơ sở dữ liệu
+if (!$conn) {
+    error_log("Database connection failed: " . mysqli_connect_error());
+    echo json_encode(['success' => false, 'message' => 'Lỗi kết nối cơ sở dữ liệu']);
+    exit;
+}
+
 // Nhận dữ liệu JSON từ yêu cầu
 $input = json_decode(file_get_contents('php://input'), true);
 
@@ -106,18 +113,34 @@ try {
                 break;
         }
 
-        $qrCode = new QrCode($qrData);
-        $qrCode->setSize(300);
-        $qrCode->setMargin(10);
+        // Kiểm tra xem thư mục qr tồn tại chưa, nếu chưa thì tạo
+        $qrDir = "../../frontend/assets/images/qr";
+        if (!is_dir($qrDir)) {
+            mkdir($qrDir, 0755, true);
+        }
 
-        $writer = new PngWriter();
+        // Đường dẫn lưu file QR
+        $qrPath = "{$qrDir}/{$paymentCode}.png";
+        $webPath = "/frontend/assets/images/qr/{$paymentCode}.png";
+        
+        try {
+            // Sử dụng Endroid QR Code phiên bản mới
+            $qrCode = \Endroid\QrCode\QrCode::create($qrData)
+                ->setSize(300)
+                ->setMargin(10);
+
+            $writer = new \Endroid\QrCode\Writer\PngWriter();
         $result = $writer->write($qrCode);
         
-        // Lưu QR code vào thư mục tạm
-        $qrPath = "../../frontend/assets/images/qr/{$paymentCode}.png";
-        $result->saveToFile($qrPath);
+            // Lưu QR code vào file
+            file_put_contents($qrPath, $result->getString());
         
-        return "/frontend/assets/images/qr/{$paymentCode}.png";
+            return $webPath;
+        } catch (Exception $e) {
+            // Nếu có lỗi, trả về đường dẫn mặc định
+            error_log("QR Code generation error: " . $e->getMessage());
+            return "/frontend/assets/images/mbbank.jpg";
+        }
     }
 
     // Tạo mã QR

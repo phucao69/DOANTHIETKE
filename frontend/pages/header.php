@@ -45,10 +45,41 @@ if (session_status() == PHP_SESSION_NONE) {
                 
                 <!-- Các nút tương tác -->
 <div class="d-flex align-items-center">
-    <!-- Nút đăng tin và quản lý phòng (hiển thị cho mọi người) -->
+    <!-- Nút đăng tin và quản lý phòng (hiển thị cho người có quyền) -->
+    <?php
+    $can_post = false;
+    if (isset($_SESSION["loggedin"]) && $_SESSION["loggedin"] === true) {
+        // Kiểm tra quyền đăng tin
+        if (isset($_SESSION["is_admin"]) && $_SESSION["is_admin"] == 1) {
+            $can_post = true; // Admin luôn có quyền đăng tin
+        } else {
+            // Kiểm tra quyền can_post từ database
+            require_once __DIR__ . '/../../backend/config/config.php';
+            $user_id = $_SESSION["user_id"];
+            $check_permission_sql = "SELECT can_post FROM user WHERE id = ?";
+            $stmt = mysqli_prepare($conn, $check_permission_sql);
+            mysqli_stmt_bind_param($stmt, "i", $user_id);
+            mysqli_stmt_execute($stmt);
+            $result = mysqli_stmt_get_result($stmt);
+            $user_data = mysqli_fetch_assoc($result);
+            
+            if ($user_data && $user_data['can_post'] == 1) {
+                $can_post = true;
+            }
+        }
+    }
+    
+    // Hiển thị nút đăng tin nếu có quyền
+    if ($can_post): 
+    ?>
     <a href="../../backend/rooms/dang_phong.php" class="btn-post d-inline-block">
         <i class="fas fa-plus-circle me-1"></i>Đăng tin
     </a>
+    <?php else: ?>
+    <a href="../../frontend/pages/banggia.php" class="btn-post d-inline-block">
+        <i class="fas fa-plus-circle me-1"></i>Đăng tin
+    </a>
+    <?php endif; ?>
     
     <?php if(isset($_SESSION["loggedin"]) && $_SESSION["loggedin"] === true): ?>
         <a href="../../frontend/room/my_rooms.php" class="btn-manage d-none d-md-inline-block">
@@ -76,7 +107,11 @@ if (session_status() == PHP_SESSION_NONE) {
                             </span>
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
                                 <li><a class="dropdown-item" href="../../frontend/pages/welcome.php">Trang cá nhân</a></li>
+                                <?php if($can_post): ?>
                                 <li><a class="dropdown-item d-md-none" href="../../backend/rooms/dang_phong.php">Đăng tin phòng</a></li>
+                                <?php else: ?>
+                                    <li><a class="dropdown-item d-md-none" href="../../frontend/pages/banggia.php">Đăng tin phòng</a></li>
+                                <?php endif; ?>
                                 <li><a class="dropdown-item d-md-none" href="../../frontend/room/my_rooms.php">Quản lý phòng</a></li>
                                 <li><a class="dropdown-item" href="../../frontend/auth/reset_password.php">Đổi mật khẩu</a></li>
                                 <li><hr class="dropdown-divider"></li>
@@ -133,8 +168,12 @@ if (session_status() == PHP_SESSION_NONE) {
                     <li class="nav-item"><a class="nav-link" href="../../frontend/pages/banggia.php">Bảng giá</a></li>
                     <li class="nav-item"><a class="nav-link" href="../../frontend/pages/blog.php">Blog</a></li>
                     <?php if(isset($_SESSION["loggedin"]) && $_SESSION["loggedin"] === true): ?>
+                        <?php if($can_post): ?>
                         <li class="nav-item"><a class="nav-link" href="../../backend/rooms/dang_phong.php"><i class="fas fa-plus-circle me-1"></i>Đăng tin phòng</a></li>
-                        <li class="nav-item"><a class="nav-link" href="../../backend/rooms/my_rooms.php"><i class="fas fa-list-alt me-1"></i>Quản lý phòng</a></li>
+                        <?php else: ?>
+                            <li class="nav-item"><a class="nav-link" href="../../frontend/pages/banggia.php"><i class="fas fa-plus-circle me-1"></i>Đăng tin phòng</a></li>
+                        <?php endif; ?>
+                        <li class="nav-item"><a class="nav-link" href="../../frontend/room/my_rooms.php"><i class="fas fa-list-alt me-1"></i>Quản lý phòng</a></li>
                     <?php endif; ?>
                 </ul>
             </div>
@@ -147,7 +186,7 @@ if (session_status() == PHP_SESSION_NONE) {
             <i class="fas fa-times"></i>
         </span>
         <div class="search-container">
-            <form action="../../frontend/pages/search.php" method="GET">
+            <form action="../../frontend/room/search.php" method="GET">
                 <h4 class="text-center mb-4">Tìm kiếm phòng trọ</h4>
                 <div class="row g-3">
                     <div class="col-md-12 mb-3">

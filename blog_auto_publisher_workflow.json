@@ -3,6 +3,206 @@
   "nodes": [
     {
       "parameters": {
+        "url": "https://example.com/feed",
+        "options": {
+          "returnAll": true
+        }
+      },
+      "name": "RSS Feed",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json[\"title\"] }}",
+              "operation": "contains",
+              "value2": "bất động sản"
+            }
+          ]
+        }
+      },
+      "name": "Filter Articles",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        450,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "title",
+              "value": "={{ $json[\"title\"] }}"
+            },
+            {
+              "name": "excerpt",
+              "value": "={{ $json[\"contentSnippet\"].substring(0, 200) + \"...\" }}"
+            },
+            {
+              "name": "content",
+              "value": "={{ $json[\"content\"] }}"
+            },
+            {
+              "name": "author",
+              "value": "={{ $json[\"creator\"] || \"Auto Publisher\" }}"
+            },
+            {
+              "name": "category_id",
+              "value": "1"
+            },
+            {
+              "name": "tags",
+              "value": "={{ $json[\"categories\"] ? $json[\"categories\"].join(\",\") : \"auto,rss\" }}"
+            },
+            {
+              "name": "image_url",
+              "value": "={{ $json[\"enclosure\"] ? $json[\"enclosure\"].url : \"\" }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Format Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        650,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://localhost/IS207-hoomseeker/backend/api/blog_api.php?action=create",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "title",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "name": "excerpt",
+              "value": "={{ $json.excerpt }}"
+            },
+            {
+              "name": "content",
+              "value": "={{ $json.content }}"
+            },
+            {
+              "name": "author",
+              "value": "={{ $json.author }}"
+            },
+            {
+              "name": "category_id",
+              "value": "={{ $json.category_id }}"
+            },
+            {
+              "name": "tags",
+              "value": "={{ $json.tags }}"
+            },
+            {
+              "name": "image_url",
+              "value": "={{ $json.image_url }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Post to Blog API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        850,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Blog API Key",
+          "id": "1",
+          "data": {
+            "name": "X-Api-Key",
+            "value": "your-api-key-here"
+          }
+        }
+      }
+    },
+    {
+      "parameters": {
+        "subject": "New Blog Post Published",
+        "attachments": {},
+        "content": "=<p>A new blog post has been automatically published:</p>\n<p><strong>Title:</strong> {{ $json[\"title\"] }}</p>\n<p><strong>Author:</strong> {{ $json[\"author\"] }}</p>\n<p><a href=\"http://localhost/IS207-hoomseeker/frontend/blog/post.php?id={{ $json[\"post_id\"] }}\">View Post</a></p>"
+      },
+      "name": "Send Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [
+        1050,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.success }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "name": "Check Success",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        950,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "channel": "#blog-alerts",
+        "text": "=🚨 Failed to publish blog post: {{ $json.title }}",
+        "otherOptions": {
+          "attachments": [
+            {
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "=Error: {{ $json.error }}"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "name": "Slack Error Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [
+        1050,
+        450
+      ]
+    },
+    {
+      "parameters": {
         "rule": {
           "interval": [
             {
@@ -16,220 +216,9 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1,
       "position": [
-        100,
+        50,
         300
       ]
-    },
-    {
-      "parameters": {
-        "fields": {
-          "values": [
-            {
-              "name": "sourceUrls",
-              "value": "https://vnexpress.net/kinh-doanh, https://vnexpress.net/cong-nghe, https://example.com/blog"
-            },
-            {
-              "name": "category",
-              "value": "technology"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "name": "Edit Fields",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 1,
-      "position": [
-        250,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "url": "={{ $json.sourceUrls }}",
-        "options": {
-          "timeout": 10000
-        }
-      },
-      "name": "Scrape VnExpress",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
-      "position": [
-        400,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "functionCode": "// Hàm trích xuất URL từ nội dung HTML\nconst cheerio = require('cheerio');\nconst urls = [];\n\nconst $ = cheerio.load(items[0].json.data);\n\n// Điều chỉnh selector theo cấu trúc của trang web nguồn\n$('article h2 a, .title-news a').each((i, el) => {\n  const url = $(el).attr('href');\n  if (url && !urls.includes(url)) {\n    urls.push(url);\n  }\n});\n\n// Giới hạn số lượng URL để tránh quá tải\nconst limitedUrls = urls.slice(0, 5);\n\nreturn [{json: {urls: limitedUrls}}];"
-      },
-      "name": "Extract URL",
-      "type": "n8n-nodes-base.function",
-      "typeVersion": 1,
-      "position": [
-        550,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "functionCode": "// Lọc URL theo tiêu chí\nconst filteredUrls = [];\nconst urls = items[0].json.urls;\n\nfor (const url of urls) {\n  // Bỏ qua URL quảng cáo hoặc không liên quan\n  if (!url.includes('quangcao') && !url.includes('banner') && url.includes('vnexpress.net')) {\n    filteredUrls.push({url});\n  }\n}\n\nreturn filteredUrls;"
-      },
-      "name": "Filter URLs",
-      "type": "n8n-nodes-base.function",
-      "typeVersion": 1,
-      "position": [
-        700,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "operation": "read",
-        "sheetName": "ExistingURLs",
-        "options": {}
-      },
-      "name": "Read Existing URLs",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 2,
-      "position": [
-        550,
-        500
-      ],
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
-          "name": "Google Sheets account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "mode": "mergeByPosition",
-        "joinMode": "keepNonMatches",
-        "outputDataFrom": "input1",
-        "options": {}
-      },
-      "name": "Merge",
-      "type": "n8n-nodes-base.merge",
-      "typeVersion": 2,
-      "position": [
-        700,
-        400
-      ]
-    },
-    {
-      "parameters": {
-        "url": "={{ $json.url }}",
-        "options": {
-          "timeout": 10000
-        }
-      },
-      "name": "Get Article Content",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
-      "position": [
-        850,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "authentication": "apiKey",
-        "resource": "chat",
-        "prompt": {
-          "messages": [
-            {
-              "role": "system",
-              "content": "Bạn là một chuyên gia SEO và biên tập nội dung. Nhiệm vụ của bạn là tối ưu hóa bài viết để phù hợp với SEO và đảm bảo chất lượng nội dung. Hãy cải thiện nội dung sau đây, thêm các từ khóa SEO phù hợp, tối ưu tiêu đề, mô tả và cấu trúc bài viết. Đảm bảo nội dung không bị trùng lặp với bài gốc nhưng vẫn giữ được thông tin chính xác."
-            },
-            {
-              "role": "user",
-              "content": "=Đây là nội dung bài viết cần tối ưu:\n\nTiêu đề: {{ $json.title }}\n\nNội dung: {{ $json.content }}\n\nHãy tối ưu lại bài viết này theo chuẩn SEO, đảm bảo độ dài khoảng 800-1000 từ, có các tiêu đề phụ h2, h3 phù hợp, và thêm các từ khóa liên quan đến chủ đề. Hãy trả về kết quả dưới dạng JSON với các trường: optimizedTitle, optimizedContent, metaDescription, keywords."
-            }
-          ],
-          "options": {
-            "model": "gpt-4"
-          }
-        },
-        "options": {}
-      },
-      "name": "OpenAI",
-      "type": "n8n-nodes-base.openAi",
-      "typeVersion": 1,
-      "position": [
-        1000,
-        300
-      ],
-      "credentials": {
-        "openAiApi": {
-          "id": "YOUR_OPENAI_CREDENTIAL_ID",
-          "name": "OpenAI account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "operation": "append",
-        "sheetName": "ArticleContent",
-        "options": {}
-      },
-      "name": "Append to sheet",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 2,
-      "position": [
-        1150,
-        300
-      ],
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
-          "name": "Google Sheets account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "url": "https://your-wordpress-site.com/wp-json/wp/v2/posts",
-        "method": "POST",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpBasicAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "title",
-              "value": "={{ $json.optimizedTitle }}"
-            },
-            {
-              "name": "content",
-              "value": "={{ $json.optimizedContent }}"
-            },
-            {
-              "name": "status",
-              "value": "publish"
-            },
-            {
-              "name": "categories",
-              "value": "={{ $json.categoryId }}"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "name": "Save Full Content",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 1,
-      "position": [
-        1300,
-        300
-      ],
-      "credentials": {
-        "httpBasicAuth": {
-          "id": "YOUR_WORDPRESS_CREDENTIAL_ID",
-          "name": "WordPress API credentials"
-        }
-      }
     }
   ],
   "connections": {
@@ -237,106 +226,69 @@
       "main": [
         [
           {
-            "node": "Edit Fields",
+            "node": "RSS Feed",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Edit Fields": {
+    "RSS Feed": {
       "main": [
         [
           {
-            "node": "Scrape VnExpress",
+            "node": "Filter Articles",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Scrape VnExpress": {
+    "Filter Articles": {
       "main": [
         [
           {
-            "node": "Extract URL",
+            "node": "Format Data",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Extract URL": {
+    "Format Data": {
       "main": [
         [
           {
-            "node": "Filter URLs",
+            "node": "Post to Blog API",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Filter URLs": {
+    "Post to Blog API": {
       "main": [
         [
           {
-            "node": "Merge",
+            "node": "Check Success",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Read Existing URLs": {
+    "Check Success": {
       "main": [
         [
           {
-            "node": "Merge",
-            "type": "main",
-            "index": 1
-          }
-        ]
-      ]
-    },
-    "Merge": {
-      "main": [
-        [
-          {
-            "node": "Get Article Content",
+            "node": "Send Email",
             "type": "main",
             "index": 0
           }
-        ]
-      ]
-    },
-    "Get Article Content": {
-      "main": [
+        ],
         [
           {
-            "node": "OpenAI",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "OpenAI": {
-      "main": [
-        [
-          {
-            "node": "Append to sheet",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Append to sheet": {
-      "main": [
-        [
-          {
-            "node": "Save Full Content",
+            "node": "Slack Error Alert",
             "type": "main",
             "index": 0
           }
@@ -344,13 +296,22 @@
       ]
     }
   },
-  "active": true,
-  "settings": {
-    "executionOrder": "v1"
-  },
-  "version": "1.0",
-  "meta": {
-    "instanceId": "YOUR_INSTANCE_ID"
-  },
-  "tags": ["content", "automation", "blog"]
+  "active": false,
+  "settings": {},
+  "id": "blog-auto-publisher",
+  "tags": [
+    {
+      "name": "blog",
+      "createdAt": "2023-06-01T12:00:00.000Z",
+      "updatedAt": "2023-06-01T12:00:00.000Z"
+    },
+    {
+      "name": "automation",
+      "createdAt": "2023-06-01T12:00:00.000Z",
+      "updatedAt": "2023-06-01T12:00:00.000Z"
+    }
+  ],
+  "createdAt": "2023-06-01T12:00:00.000Z",
+  "updatedAt": "2023-06-01T12:00:00.000Z",
+  "versionId": "123e4567-e89b-12d3-a456-426614174000"
 } 

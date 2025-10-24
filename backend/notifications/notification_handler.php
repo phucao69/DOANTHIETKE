@@ -16,6 +16,22 @@ class NotificationHandler {
         return $stmt->execute();
     }
     
+    // Gửi thông báo đến tất cả admin
+    public function notifyAllAdmins($type, $title, $message, $related_id = null) {
+        // Lấy danh sách ID của tất cả admin
+        $sql = "SELECT id FROM user WHERE is_admin = 1";
+        $result = $this->conn->query($sql);
+        
+        if ($result->num_rows > 0) {
+            while ($row = $result->fetch_assoc()) {
+                $this->addNotification($row['id'], $type, $title, $message, $related_id);
+            }
+            return true;
+        }
+        
+        return false;
+    }
+    
     // Lấy danh sách thông báo của user
     public function getUserNotifications($user_id, $limit = 10) {
         $sql = "SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT ?";

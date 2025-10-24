@@ -120,6 +120,9 @@ $current_page = 'rooms';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chi tiết phòng - Homeseeker Admin</title>
+    <!-- Favicon -->
+    <link rel="icon" href="../../frontend/assets/images/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="../../frontend/assets/images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -325,6 +328,16 @@ $current_page = 'rooms';
                     <i class="fas fa-cog"></i> <span class="menu-text">Cài đặt</span>
                 </a>
             </li>
+            <li>
+                <a href="blog_management.php" class="<?php echo $current_page == 'blog' ? 'active' : ''; ?>">
+                    <i class="fas fa-newspaper"></i> <span class="menu-text">Quản lý Blog</span>
+                </a>
+            </li>
+            <li>
+                <a href="chatbot_management.php" class="<?php echo $current_page == 'chatbot' ? 'active' : ''; ?>">
+                    <i class="fas fa-comments"></i> <span class="menu-text">Quản lý Chatbot</span>
+                </a>
+            </li>
             <li class="mt-5">
                 <a href="../../frontend/auth/logout.php" class="logout-btn">
                     <i class="fas fa-sign-out-alt"></i> <span class="menu-text">Đăng xuất</span>
@@ -467,7 +480,14 @@ $current_page = 'rooms';
                 <div class="detail-card p-3">
                     <h5 class="mb-3">Mô tả chi tiết</h5>
                     <div class="room-description">
-                        <?php echo nl2br(htmlspecialchars($room['description'] ?? 'Không có mô tả')); ?>
+                        <?php 
+                        $description = $room['description'] ?? 'Không có mô tả';
+                        // Xử lý các ký tự xuống dòng đặc biệt
+                        $description = str_replace('\r\n', "\n", $description);
+                        $description = str_replace('\n', "\n", $description);
+                        $description = str_replace('\r', "\n", $description);
+                        echo nl2br(htmlspecialchars($description)); 
+                        ?>
                     </div>
                 </div>
             </div>

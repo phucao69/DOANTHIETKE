@@ -20,8 +20,8 @@ if(isset($_SESSION["loggedin"]) && $_SESSION["loggedin"] === true){
         header("Location: " . $redirect);
         exit;
     } else {
-        // Sử dụng đường dẫn tuyệt đối từ root của website
-        header("Location: /IS207-hoomseeker/frontend/pages/index.php");
+        // Sử dụng đường dẫn tương đối
+        header("Location: ../pages/index.php");
         exit;
     }
 }

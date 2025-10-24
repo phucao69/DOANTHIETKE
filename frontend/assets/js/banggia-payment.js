@@ -1,9 +1,9 @@
 document.addEventListener('DOMContentLoaded', function() {
     // Cấu hình các đường dẫn hình ảnh mã QR
     const qrImagePaths = {
-        'banking': '../../frontend/assets/images/mbbank.jpg',
-        'momo': '../../frontend/assets/images/momo.jpg',
-        'vnpay': '../../frontend/assets/images/vnpay.jpg'
+        'banking': '../assets/images/mbbank.jpg',
+        'momo': '../assets/images/momo.jpg',
+        'vnpay': '../assets/images/vnpay.jpg'
     };
     
     // Cấu hình các đường dẫn biểu tượng
@@ -152,7 +152,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Kiểm tra trạng thái thanh toán
     function checkPaymentStatus(paymentCode) {
-        fetch('/backend/payment/check_status.php', {
+        fetch('../backend/payment/check_status.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -239,7 +239,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const paymentCode = document.getElementById('payment-code').value;
                 
                 // Gửi yêu cầu thanh toán
-                fetch('/backend/payment/process_payment.php', {
+                fetch('../backend/payment/process_payment.php', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -341,6 +341,58 @@ document.addEventListener('DOMContentLoaded', function() {
         // JavaScript ở đây sẽ được gọi từ PHP nếu có selected_plan
     }
 
+    // Xử lý sự kiện khi nhấn nút thông báo đã thanh toán
+    function setupNotifyPaymentButton() {
+        const notifyBtn = document.getElementById('notify-payment-btn');
+        if (notifyBtn) {
+            notifyBtn.addEventListener('click', function() {
+                const transactionId = document.getElementById('transaction-id').value.trim();
+                const paymentNote = document.getElementById('payment-note').value.trim();
+                const paymentCode = document.getElementById('payment-code').value;
+                
+                if (!transactionId) {
+                    alert('Vui lòng nhập mã giao dịch từ ngân hàng của bạn');
+                    return;
+                }
+                
+                // Gửi thông báo thanh toán
+                fetch('../backend/payment/notify_payment.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        payment_code: paymentCode,
+                        transaction_id: transactionId,
+                        payment_note: paymentNote
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Hiển thị thông báo thành công
+                        const successModal = new bootstrap.Modal(document.getElementById('confirmPaymentModal'));
+                        document.getElementById('transaction-code').textContent = paymentCode;
+                        document.getElementById('confirmation-message').textContent = data.message;
+                        successModal.show();
+                        
+                        // Ẩn modal thanh toán
+                        const paymentModal = bootstrap.Modal.getInstance(document.getElementById('paymentModal'));
+                        if (paymentModal) {
+                            paymentModal.hide();
+                        }
+                    } else {
+                        alert(data.message || 'Có lỗi xảy ra khi gửi thông báo thanh toán');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Có lỗi xảy ra khi gửi thông báo thanh toán');
+                });
+            });
+        }
+    }
+
     // Khởi tạo tất cả các chức năng
     function initializeAll() {
         optimizeModalPerformance();
@@ -350,6 +402,7 @@ document.addEventListener('DOMContentLoaded', function() {
         setupPaymentButton();
         setupModalEvents();
         setupPlanButtons();
+        setupNotifyPaymentButton();
         handleSelectedPlanFromRedirect();
     }
 

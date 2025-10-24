@@ -6,7 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
 // Kiểm tra đăng nhập
 if (!isset($_SESSION['user_id'])) {
     $current_url = $_SERVER['REQUEST_URI'];
-    header("Location: /IS207-hoomseeker/frontend/auth/login.php?redirect=" . urlencode($current_url));
+    header("Location: ../auth/login.php?redirect=" . urlencode($current_url));
     exit();
 }
 

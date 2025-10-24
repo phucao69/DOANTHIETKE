@@ -38,7 +38,7 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
                 break;
                 
             case 'activate':
-                $sql = "UPDATE user SET status = 'active' WHERE id = ?";
+                $sql = "UPDATE user SET status = 'inactive' WHERE id = ?";
                 $stmt = mysqli_prepare($conn, $sql);
                 mysqli_stmt_bind_param($stmt, "i", $id);
                 mysqli_stmt_execute($stmt);
@@ -47,7 +47,7 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
                 break;
                 
             case 'deactivate':
-                $sql = "UPDATE user SET status = 'inactive' WHERE id = ?";
+                $sql = "UPDATE user SET status = 'active' WHERE id = ?";
                 $stmt = mysqli_prepare($conn, $sql);
                 mysqli_stmt_bind_param($stmt, "i", $id);
                 mysqli_stmt_execute($stmt);
@@ -93,10 +93,10 @@ if ($filter == 'admin') {
     $where_clause = "WHERE is_admin = 1";
 } elseif ($filter == 'user') {
     $where_clause = "WHERE is_admin = 0";
-} elseif ($filter == 'active') {
-    $where_clause = "WHERE status = 'active'";
 } elseif ($filter == 'inactive') {
     $where_clause = "WHERE status = 'inactive'";
+} elseif ($filter == 'active') {
+    $where_clause = "WHERE status = 'active'";
 } else {
     $where_clause = "WHERE 1=1";
 }
@@ -120,6 +120,21 @@ $total_pages = ceil($total_records / $limit);
 $sql = "SELECT * FROM user $where_clause ORDER BY created_at DESC LIMIT $offset, $limit";
 $result = mysqli_query($conn, $sql);
 
+// Hàm đảm bảo các trường người dùng có giá trị mặc định
+function ensureUserFields(&$user) {
+    if (!isset($user['username'])) $user['username'] = '';
+    if (!isset($user['email'])) $user['email'] = '';
+    if (!isset($user['full_name'])) $user['full_name'] = '';
+    if (!isset($user['phone'])) $user['phone'] = '';
+    if (!isset($user['address'])) $user['address'] = '';
+    if (!isset($user['created_at'])) $user['created_at'] = date('Y-m-d H:i:s');
+    if (!isset($user['updated_at'])) $user['updated_at'] = date('Y-m-d H:i:s');
+    if (!isset($user['status'])) $user['status'] = 'active';
+    if (!isset($user['is_admin'])) $user['is_admin'] = 0;
+    if (!isset($user['can_post'])) $user['can_post'] = 0;
+    if (!isset($user['is_verified'])) $user['is_verified'] = 0;
+}
+
 // Xác định trang hiện tại
 $current_page = 'users';
 ?>
@@ -130,6 +145,9 @@ $current_page = 'users';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản lý người dùng - Homeseeker Admin</title>
+    <!-- Favicon -->
+    <link rel="icon" href="../../frontend/assets/images/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="../../frontend/assets/images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -302,6 +320,16 @@ $current_page = 'users';
                     <i class="fas fa-cog"></i> <span class="menu-text">Cài đặt</span>
                 </a>
             </li>
+            <li>
+                <a href="blog_management.php" class="<?php echo $current_page == 'blog' ? 'active' : ''; ?>">
+                    <i class="fas fa-newspaper"></i> <span class="menu-text">Quản lý Blog</span>
+                </a>
+            </li>
+            <li>
+                <a href="chatbot_management.php" class="<?php echo $current_page == 'chatbot' ? 'active' : ''; ?>">
+                    <i class="fas fa-comments"></i> <span class="menu-text">Quản lý Chatbot</span>
+                </a>
+            </li>
             <li class="mt-5">
                 <a href="../../frontend/auth/logout.php" class="logout-btn">
                     <i class="fas fa-sign-out-alt"></i> <span class="menu-text">Đăng xuất</span>
@@ -326,29 +354,31 @@ $current_page = 'users';
         </div>
         <?php endif; ?>
 
+        <!-- Blue Tab Bar -->
+        <div class="mb-4">
+            <div class="nav nav-pills nav-fill">
+                <a class="nav-link<?php echo $filter == 'all' ? ' active' : ''; ?>" href="users.php">
+                    <i class="fas fa-list"></i> Tất cả
+                </a>
+                <a class="nav-link<?php echo $filter == 'admin' ? ' active' : ''; ?>" href="users.php?filter=admin">
+                    <i class="fas fa-user-shield"></i> Admin
+                </a>
+                <a class="nav-link<?php echo $filter == 'user' ? ' active' : ''; ?>" href="users.php?filter=user">
+                    <i class="fas fa-user"></i> Người dùng
+                </a>
+                <a class="nav-link<?php echo $filter == 'inactive' ? ' active' : ''; ?>" href="users.php?filter=inactive">
+                    <i class="fas fa-check-circle"></i> Hoạt động
+                </a>
+                <a class="nav-link<?php echo $filter == 'active' ? ' active' : ''; ?>" href="users.php?filter=active">
+                    <i class="fas fa-ban"></i> Bị khóa
+                </a>
+            </div>
+        </div>
+
         <!-- Filter Section -->
         <div class="filter-card p-3 mb-4">
             <div class="row">
-                <div class="col-md-6 mb-3 mb-md-0">
-                    <div class="btn-group" role="group">
-                        <a href="users.php" class="btn <?php echo $filter == 'all' ? 'btn-primary' : 'btn-outline-primary'; ?>">
-                            <i class="fas fa-list"></i> Tất cả
-                        </a>
-                        <a href="users.php?filter=admin" class="btn <?php echo $filter == 'admin' ? 'btn-primary' : 'btn-outline-primary'; ?>">
-                            <i class="fas fa-user-shield"></i> Admin
-                        </a>
-                        <a href="users.php?filter=user" class="btn <?php echo $filter == 'user' ? 'btn-primary' : 'btn-outline-primary'; ?>">
-                            <i class="fas fa-user"></i> Người dùng
-                        </a>
-                        <a href="users.php?filter=active" class="btn <?php echo $filter == 'active' ? 'btn-primary' : 'btn-outline-primary'; ?>">
-                            <i class="fas fa-check-circle"></i> Hoạt động
-                        </a>
-                        <a href="users.php?filter=inactive" class="btn <?php echo $filter == 'inactive' ? 'btn-primary' : 'btn-outline-primary'; ?>">
-                            <i class="fas fa-times-circle"></i> Bị khóa
-                        </a>
-                    </div>
-                </div>
-                <div class="col-md-6">
+                <div class="col-md-12">
                     <form class="d-flex" action="" method="GET">
                         <?php if ($filter != 'all'): ?>
                             <input type="hidden" name="filter" value="<?php echo $filter; ?>">
@@ -402,9 +432,9 @@ $current_page = 'users';
                                     </td>
                                     <td>
                                         <?php if ($row['status'] == 'active' || empty($row['status'])): ?>
-                                            <span class="badge badge-active">Hoạt động</span>
-                                        <?php else: ?>
                                             <span class="badge badge-inactive">Bị khóa</span>
+                                        <?php else: ?>
+                                            <span class="badge badge-active">Hoạt động</span>
                                         <?php endif; ?>
                                     </td>
                                     <td><?php echo date('d/m/Y', strtotime($row['created_at'])); ?></td>
@@ -425,7 +455,7 @@ $current_page = 'users';
                                                     </a>
                                                 <?php endif; ?>
                                                 
-                                                <?php if ($row['status'] == 'inactive'): ?>
+                                                <?php if ($row['status'] != 'active' && !empty($row['status'])): ?>
                                                     <a href="users.php?action=activate&id=<?php echo $row['id']; ?>" class="btn btn-success btn-sm action-btn" title="Kích hoạt" onclick="return confirm('Bạn có chắc muốn kích hoạt người dùng này?');">
                                                         <i class="fas fa-check"></i>
                                                     </a>

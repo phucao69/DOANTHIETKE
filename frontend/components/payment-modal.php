@@ -140,6 +140,25 @@ $payment_code = "HS" . mt_rand(1000000, 9999999);
                     <div class="d-grid gap-2 mt-4">
                         <button type="submit" class="btn btn-primary">Xác nhận thanh toán</button>
                     </div>
+                    
+                    <!-- Thêm phần thông báo đã thanh toán -->
+                    <hr class="my-4">
+                    <div class="payment-notification">
+                        <h5 class="text-center mb-3">Đã chuyển khoản? Thông báo cho chúng tôi</h5>
+                        <div class="mb-3">
+                            <label for="transaction-id" class="form-label">Mã giao dịch / Số tham chiếu</label>
+                            <input type="text" class="form-control" id="transaction-id" placeholder="Nhập mã giao dịch từ ngân hàng của bạn">
+                        </div>
+                        <div class="mb-3">
+                            <label for="payment-note" class="form-label">Ghi chú (tùy chọn)</label>
+                            <textarea class="form-control" id="payment-note" rows="2" placeholder="Thêm thông tin về giao dịch của bạn"></textarea>
+                        </div>
+                        <div class="d-grid">
+                            <button type="button" id="notify-payment-btn" class="btn btn-success">
+                                <i class="fas fa-bell me-2"></i>Thông báo đã thanh toán
+                            </button>
+                        </div>
+                    </div>
                 </form>
             </div>
         </div>
@@ -151,14 +170,14 @@ $payment_code = "HS" . mt_rand(1000000, 9999999);
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-success text-white">
-                <h5 class="modal-title" id="confirmPaymentModalLabel">Thanh toán thành công</h5>
+                <h5 class="modal-title" id="confirmPaymentModalLabel">Thông báo thanh toán</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-center">
                 <i class="fas fa-check-circle text-success" style="font-size: 5rem;"></i>
-                <h4 class="mt-3">Thanh toán đã được xác nhận!</h4>
+                <h4 class="mt-3">Thông báo đã được gửi!</h4>
                 <p>Mã giao dịch: <strong id="transaction-code"></strong></p>
-                <p>Cảm ơn bạn đã sử dụng dịch vụ của chúng tôi.</p>
+                <p id="confirmation-message">Cảm ơn bạn đã sử dụng dịch vụ của chúng tôi. Thanh toán của bạn đang được xử lý.</p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-success" id="payment-completed-btn" data-bs-dismiss="modal">Đóng</button>

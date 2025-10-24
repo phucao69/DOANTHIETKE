@@ -3,7 +3,12 @@
 session_start();
 
 // Bao gồm file cấu hình kết nối CSDL
-require_once __DIR__ . '/../../backend/config/config.php';
+require_once '../config/config.php';
+
+// Kiểm tra kết nối
+if (!$conn) {
+    die("Kết nối thất bại: " . mysqli_connect_error());
+}
 
 // Chỉ xử lý nếu là POST request
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -47,7 +52,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 mysqli_stmt_bind_result($stmt, $id, $username_db, $email, $hashed_password, $is_admin);
 
                 if (mysqli_stmt_fetch($stmt)) {
-                    if (password_verify($password, $hashed_password) || $password === $hashed_password) {
+                    if (password_verify($password, $hashed_password)) {
                         // Đăng nhập thành công - tạo session
                         $_SESSION["loggedin"] = true;
                         $_SESSION["user_id"] = $id;

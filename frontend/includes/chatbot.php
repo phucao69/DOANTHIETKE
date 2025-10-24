@@ -161,6 +161,18 @@ $user_id = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : 0;
     border-bottom-left-radius: 5px;
 }
 
+.message-image {
+    max-width: 100%;
+    border-radius: 8px;
+    margin-top: 10px;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.message-image:hover {
+    transform: scale(1.02);
+}
+
 .message-time {
     font-size: 10px;
     opacity: 0.7;
@@ -307,7 +319,12 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Add bot response to chat
             if (data.response) {
-                addMessage(data.response, 'bot');
+                // Kiểm tra xem có URL hình ảnh không
+                if (data.image_url) {
+                    addMessage(data.response, 'bot', data.image_url);
+                } else {
+                    addMessage(data.response, 'bot');
+                }
             } else if (data.error) {
                 addMessage('Xin lỗi, có lỗi xảy ra: ' + data.error, 'bot');
             }
@@ -323,7 +340,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Function to add message to chat
-    function addMessage(message, sender) {
+    function addMessage(message, sender, imageUrl = null) {
         const messageElement = document.createElement('div');
         messageElement.classList.add('chat-message');
         
@@ -338,10 +355,16 @@ document.addEventListener('DOMContentLoaded', function() {
         const minutes = now.getMinutes().toString().padStart(2, '0');
         const timeString = `${hours}:${minutes}`;
         
-        messageElement.innerHTML = `
-            <div class="message-content">${message}</div>
-            <div class="message-time">${timeString}</div>
-        `;
+        let contentHtml = `<div class="message-content">${message}</div>`;
+        
+        // Nếu có hình ảnh, thêm vào tin nhắn
+        if (imageUrl) {
+            contentHtml += `<img src="${imageUrl}" alt="Chatbot Image" class="message-image" onclick="window.open(this.src)">`;
+        }
+        
+        contentHtml += `<div class="message-time">${timeString}</div>`;
+        
+        messageElement.innerHTML = contentHtml;
         
         chatbotMessages.appendChild(messageElement);
         scrollToBottom();

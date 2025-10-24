@@ -148,6 +148,9 @@ $current_page = 'payments';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chi tiết thanh toán - Homeseeker Admin</title>
+    <!-- Favicon -->
+    <link rel="icon" href="../../frontend/assets/images/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="../../frontend/assets/images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -338,6 +341,16 @@ $current_page = 'payments';
                     <i class="fas fa-cog"></i> <span class="menu-text">Cài đặt</span>
                 </a>
             </li>
+            <li>
+                <a href="blog_management.php" class="<?php echo $current_page == 'blog' ? 'active' : ''; ?>">
+                    <i class="fas fa-newspaper"></i> <span class="menu-text">Quản lý Blog</span>
+                </a>
+            </li>
+            <li>
+                <a href="chatbot_management.php" class="<?php echo $current_page == 'chatbot' ? 'active' : ''; ?>">
+                    <i class="fas fa-comments"></i> <span class="menu-text">Quản lý Chatbot</span>
+                </a>
+            </li>
             <li class="mt-5">
                 <a href="../../frontend/auth/logout.php" class="logout-btn">
                     <i class="fas fa-sign-out-alt"></i> <span class="menu-text">Đăng xuất</span>
@@ -454,14 +467,13 @@ $current_page = 'payments';
         </div>
 
         <!-- Subscription Info -->
-        <?php if (!empty($payment['subscription_id'])): ?>
         <div class="payment-card">
             <div class="payment-header">
                 <i class="fas fa-star"></i> Thông tin gói đăng ký
             </div>
             <div class="payment-body">
                 <div class="row">
-                    <div class="col-md-12">
+                    <div class="col-md-8">
                         <div class="info-item">
                             <div class="info-label">Tên gói:</div>
                             <span class="badge badge-subscription"><?php echo htmlspecialchars($plan_name); ?></span>
@@ -475,6 +487,9 @@ $current_page = 'payments';
                         
                         <?php 
                         // Kiểm tra trạng thái gói đăng ký
+                        $subscription_active = false;
+                        $sub_id = null;
+                        
                         if ($payment['status'] == 'completed') {
                             // Từ ảnh cơ sở dữ liệu, chúng ta thấy bảng user_subscriptions có cấu trúc:
                             // id, user_id, plan_id, start_date, end_date, is_active, created_at, updated_at
@@ -489,6 +504,7 @@ $current_page = 'payments';
                             $sub_result = mysqli_stmt_get_result($stmt);
                             
                             if ($sub = mysqli_fetch_assoc($sub_result)) {
+                                $sub_id = $sub['id'];
                                 echo '<div class="info-item">
                                     <div class="info-label">Ngày bắt đầu:</div>
                                     ' . date('d/m/Y', strtotime($sub['start_date'])) . '
@@ -501,6 +517,7 @@ $current_page = 'payments';
                                 
                                 // Kiểm tra ngày hết hạn để xác định trạng thái thực tế
                                 $is_expired = strtotime($sub['end_date']) < time();
+                                $subscription_active = !$is_expired;
                                 
                                 // Hiển thị trạng thái dựa trên ngày hết hạn thực tế, không phụ thuộc vào trường is_active
                                 $status_text = !$is_expired ? 'Đang hoạt động' : 'Hết hạn';
@@ -527,10 +544,44 @@ $current_page = 'payments';
                         }
                         ?>
                     </div>
+                    <div class="col-md-4">
+                        <?php if ($payment['status'] == 'completed'): ?>
+                            <!-- Kiểm tra quyền đăng tin hiện tại của người dùng -->
+                            <?php
+                            $check_permission_sql = "SELECT can_post FROM user WHERE id = ?";
+                            $stmt = mysqli_prepare($conn, $check_permission_sql);
+                            mysqli_stmt_bind_param($stmt, "i", $payment['user_id']);
+                            mysqli_stmt_execute($stmt);
+                            $result = mysqli_stmt_get_result($stmt);
+                            $user_data = mysqli_fetch_assoc($result);
+                            $has_posting_permission = $user_data && $user_data['can_post'] == 1;
+                            ?>
+                            
+                            <?php if ($subscription_active): ?>
+                                <?php if (!$has_posting_permission): ?>
+                                    <form method="POST" action="grant_permission.php">
+                                        <input type="hidden" name="user_id" value="<?php echo $payment['user_id']; ?>">
+                                        <input type="hidden" name="payment_id" value="<?php echo $payment_id; ?>">
+                                        <input type="hidden" name="subscription_id" value="<?php echo $sub_id; ?>">
+                                        <button type="submit" name="grant_posting" class="btn btn-success w-100 mb-3">
+                                            <i class="fas fa-check-circle"></i> Cấp quyền đăng tin
+                                        </button>
+                                    </form>
+                                <?php else: ?>
+                                    <div class="alert alert-success">
+                                        <i class="fas fa-check-circle"></i> Người dùng đã có quyền đăng tin
+                                    </div>
+                                <?php endif; ?>
+                            <?php else: ?>
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle"></i> Gói đăng ký đã hết hạn
+                                </div>
+                            <?php endif; ?>
+                        <?php endif; ?>
+                    </div>
                 </div>
             </div>
         </div>
-        <?php endif; ?>
 
         <!-- Customer Info -->
         <div class="payment-card">

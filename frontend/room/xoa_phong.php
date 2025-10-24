@@ -25,14 +25,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     try {
         // Lấy danh sách hình ảnh
-        $stmt_images = $conn->prepare("SELECT image_url FROM room_images WHERE room_id = ?");
+        $stmt_images = $conn->prepare("SELECT image_path FROM room_images WHERE room_id = ?");
         $stmt_images->bind_param("i", $room_id);
         $stmt_images->execute();
         $result_images = $stmt_images->get_result();
         
         // Xóa các file hình ảnh
         while ($image = $result_images->fetch_assoc()) {
-            $image_path = "../../" . $image['image_url'];
+            $image_path = "../../" . $image['image_path'];
             if (file_exists($image_path)) {
                 unlink($image_path);
             }

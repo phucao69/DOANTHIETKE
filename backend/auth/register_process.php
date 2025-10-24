@@ -5,6 +5,7 @@ ini_set('display_errors', 1);
 
 require_once '../../backend/config/config.php';
 require_once '../mail/send_mail.php';
+require_once '../../backend/notifications/notification_handler.php';
 
 // Kiểm tra xem có dữ liệu đăng ký trong session không
 if (!isset($_SESSION['registration'])) {
@@ -55,6 +56,15 @@ try {
     
     // Lấy ID của user vừa tạo
     $user_id = mysqli_insert_id($conn);
+
+    // Gửi thông báo cho tất cả admin về người dùng mới đăng ký
+    $notificationHandler = new NotificationHandler($conn);
+    $notificationHandler->notifyAllAdmins(
+        'new_user_registration',
+        'Người dùng mới đăng ký',
+        "Người dùng mới {$fullname} ({$username}) vừa đăng ký tài khoản. Email: {$email}, SĐT: {$phone}",
+        $user_id
+    );
 
     // Commit transaction
     mysqli_commit($conn);

@@ -100,7 +100,7 @@ include '../../frontend/pages/header.php';
                 $image_path = $default_image;
                 if (!empty($room['primary_image']) && strtolower($room['primary_image']) !== 'null') {
                     $image_path_candidate = '../assets/' . ltrim($room['primary_image'], '/');
-                    $real_path = $_SERVER['DOCUMENT_ROOT'] . '/IS207-hoomseeker/frontend/assets/' . ltrim($room['primary_image'], '/');
+                    $real_path = $_SERVER['DOCUMENT_ROOT'] . '/frontend/assets/' . ltrim($room['primary_image'], '/');
                     if (file_exists($real_path)) {
                         $image_path = $image_path_candidate;
                     }

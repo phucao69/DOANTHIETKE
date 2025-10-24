@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../helpers/datetime_helper.php';
 
 // Kiểm tra đăng nhập
 if (!isset($_SESSION['loggedin']) || !isset($_SESSION['user_id'])) {
@@ -60,7 +61,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (empty($errors)) {
         try {
             // Lấy thời gian hiện tại
-            $updated_at = date("Y-m-d H:i:s");
+            $updated_at = getCurrentDateTime();
             
             $sql = "UPDATE rooms SET 
                 title = ?,
