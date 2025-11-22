@@ -52,7 +52,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 mysqli_stmt_bind_result($stmt, $id, $username_db, $email, $hashed_password, $is_admin);
 
                 if (mysqli_stmt_fetch($stmt)) {
-                    if (password_verify($password, $hashed_password)) {
+                    // if (password_verify($password, $hashed_password)) {
+                    if ($password === $hashed_password) {
                         // Đăng nhập thành công - tạo session
                         $_SESSION["loggedin"] = true;
                         $_SESSION["user_id"] = $id;

@@ -84,12 +84,46 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
     }
 }
 
+// Xử lý cập nhật quyền người dùng (POST từ form phân quyền)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user_id']) && isset($_POST['role_id']) && !isset($_POST['update_permissions'])) {
+    $user_id = intval($_POST['user_id']);
+    $role_id = intval($_POST['role_id']);
+    
+    mysqli_begin_transaction($conn);
+    try {
+        // Xóa vai trò cũ
+        $sql_delete = "DELETE FROM user_role WHERE user_id = ?";
+        $stmt_delete = mysqli_prepare($conn, $sql_delete);
+        mysqli_stmt_bind_param($stmt_delete, "i", $user_id);
+        mysqli_stmt_execute($stmt_delete);
+        
+        // Thêm vai trò mới
+        if ($role_id > 0) {
+            $sql_insert = "INSERT INTO user_role (user_id, role_id) VALUES (?, ?)";
+            $stmt_insert = mysqli_prepare($conn, $sql_insert);
+            mysqli_stmt_bind_param($stmt_insert, "ii", $user_id, $role_id);
+            mysqli_stmt_execute($stmt_insert);
+        }
+        
+        mysqli_commit($conn);
+        $message = "Cập nhật vai trò người dùng thành công!";
+        $message_type = "success";
+        $_GET['perm_tab'] = 'users';
+    } catch (Exception $e) {
+        mysqli_rollback($conn);
+        $message = "Lỗi khi cập nhật vai trò: " . $e->getMessage();
+        $message_type = "danger";
+    }
+}
+
 // Lấy danh sách người dùng với bộ lọc
 $filter = isset($_GET['filter']) ? $_GET['filter'] : 'all';
 $search = isset($_GET['search']) ? mysqli_real_escape_string($conn, $_GET['search']) : '';
 $where_clause = '';
 
-if ($filter == 'admin') {
+if ($filter == 'permissions') {
+    // Tab phân quyền - sẽ xử lý riêng
+} elseif ($filter == 'admin') {
     $where_clause = "WHERE is_admin = 1";
 } elseif ($filter == 'user') {
     $where_clause = "WHERE is_admin = 0";
@@ -105,6 +139,34 @@ if (!empty($search)) {
     $where_clause .= " AND (username LIKE '%$search%' OR email LIKE '%$search%' OR full_name LIKE '%$search%' OR phone LIKE '%$search%')";
 }
 
+// Xử lý cập nhật quyền nếu là tab phân quyền
+if ($filter == 'permissions' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $user_id = intval($_POST['user_id'] ?? 0);
+    $role_id = intval($_POST['role_id'] ?? 0);
+    
+    if ($user_id > 0 && $role_id > 0) {
+        // Xóa role cũ
+        $delete_sql = "DELETE FROM user_role WHERE user_id = ?";
+        $stmt = mysqli_prepare($conn, $delete_sql);
+        mysqli_stmt_bind_param($stmt, "i", $user_id);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+        
+        // Thêm role mới
+        $insert_sql = "INSERT INTO user_role (user_id, role_id) VALUES (?, ?)";
+        $stmt = mysqli_prepare($conn, $insert_sql);
+        mysqli_stmt_bind_param($stmt, "ii", $user_id, $role_id);
+        if (mysqli_stmt_execute($stmt)) {
+            $message = "Cập nhật quyền thành công!";
+            $message_type = "success";
+        } else {
+            $message = "Lỗi khi cập nhật quyền: " . mysqli_error($conn);
+            $message_type = "danger";
+        }
+        mysqli_stmt_close($stmt);
+    }
+}
+
 // Phân trang
 $page = isset($_GET['page']) ? intval($_GET['page']) : 1;
 $limit = 10;
@@ -117,7 +179,15 @@ $total_records = mysqli_fetch_assoc($count_result)['total'];
 $total_pages = ceil($total_records / $limit);
 
 // Lấy danh sách người dùng
-$sql = "SELECT * FROM user $where_clause ORDER BY created_at DESC LIMIT $offset, $limit";
+if ($filter != 'permissions') {
+    $sql = "SELECT * FROM user $where_clause ORDER BY created_at DESC LIMIT $offset, $limit";
+} else {
+    // Lấy tất cả users khi ở tab phân quyền
+    $sql = "SELECT u.*, r.id as role_id, r.name as role_name FROM user u 
+            LEFT JOIN user_role ur ON u.id = ur.user_id 
+            LEFT JOIN role r ON ur.role_id = r.id 
+            ORDER BY u.username ASC";
+}
 $result = mysqli_query($conn, $sql);
 
 // Hàm đảm bảo các trường người dùng có giá trị mặc định
@@ -372,8 +442,15 @@ $current_page = 'users';
                 <a class="nav-link<?php echo $filter == 'active' ? ' active' : ''; ?>" href="users.php?filter=active">
                     <i class="fas fa-ban"></i> Bị khóa
                 </a>
+                <a class="nav-link<?php echo $filter == 'permissions' ? ' active' : ''; ?>" href="users.php?filter=permissions">
+                    <i class="fas fa-lock"></i> Phân quyền
+                </a>
             </div>
         </div>
+
+        <?php if ($filter == 'permissions'): ?>
+            <?php include 'permission_tab.php'; ?>
+        <?php else: ?>
 
         <!-- Filter Section -->
         <div class="filter-card p-3 mb-4">
@@ -514,6 +591,7 @@ $current_page = 'users';
             </div>
             <?php endif; ?>
         </div>
+        <?php endif; ?>
 
         <!-- Footer -->
         <footer class="mt-4 text-center text-muted">
@@ -524,5 +602,7 @@ $current_page = 'users';
 
 <!-- Bootstrap JS Bundle with Popper -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Permission Management Functions -->
+<script src="js/permission_functions.js"></script>
 </body>
-</html> 
+</html>
