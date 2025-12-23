@@ -1,0 +1,43 @@
+{
+    "name": "homeseeker/doanthietke",
+    "description": "Homeseeker - Room rental management system with payment processing and user notifications",
+    "type": "project",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "Homeseeker Team"
+        }
+    ],
+    "require": {
+        "php": "^8.1",
+        "phpmailer/phpmailer": "^6.10",
+        "endroid/qr-code": "^6.0"
+    },
+    "require-dev": {
+        "roave/security-advisories": "dev-latest"
+    },
+    "autoload": {
+        "psr-4": {
+            "Homeseeker\\": "backend/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true,
+        "preferred-install": "dist",
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
+    },
+    "scripts": {
+        "post-install-cmd": [
+            "@php -r \"echo 'Dependencies installed successfully!\\n';\""
+        ],
+        "post-update-cmd": [
+            "@php -r \"echo 'Dependencies updated successfully!\\n';\""
+        ],
+        "check-security": [
+            "@composer audit"
+        ]
+    }
+}
